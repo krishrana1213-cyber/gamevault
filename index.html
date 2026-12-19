@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="periwinkle" data-surface="dusk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d19">
+  <meta name="description" content="GameVault — a curated, ad-free game library with search, favorites, galleries and direct download mirrors.">
+  <title>GameVault — Curated Ad-Free Direct Downloads</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* ============================
+       Soft Curated Theme Tokens
+       ============================ */
+    :root {
+      --bg-base: #f2f5fb;
+      --bg-surface: rgba(255, 255, 255, 0.92);
+      --bg-surface-strong: rgba(255, 255, 255, 0.98);
+      --card-bg: #ffffff;
+      --bg-elevated: #ffffff;
+      --border-hairline: rgba(38, 49, 83, 0.10);
+      --border-strong: rgba(38, 49, 83, 0.17);
+      --text-primary: #171d31;
+      --text-secondary: #59647e;
+      --text-muted: #818ba2;
+      --shadow-soft: 0 14px 36px -24px rgba(38, 50, 94, 0.25), 0 2px 10px rgba(38, 50, 94, 0.05);
+      --shadow-hover: 0 24px 54px -24px rgba(38, 50, 94, 0.30), 0 0 0 1px var(--border-glow);
+      --chip-bg: rgba(255, 255, 255, 0.92);
+      --chip-text: #222b43;
+      --input-bg: rgba(255, 255, 255, 0.95);
+      --glass-tint: rgba(255, 255, 255, 0.86);
+
+      /* Default Accent: Periwinkle */
+      --accent: #5968e8;
+      --accent-soft: rgba(89, 104, 232, 0.12);
+      --accent-strong: #4351cf;
+      --accent-glow: rgba(89, 104, 232, 0.28);
+      --accent-grad: linear-gradient(135deg, #5865e8 0%, #7c69ed 52%, #56a8f5 100%);
+    }
+
+    /* Cinematic Dark Dusk Surface */
+    html[data-surface="dusk"] {
+      --bg-base: #080d19;
+      --bg-surface: rgba(15, 23, 42, 0.92);
+      --bg-surface-strong: rgba(12, 19, 35, 0.97);
+      --card-bg: #111b2e;
+      --bg-elevated: #17243a;
+      --border-hairline: rgba(151, 170, 205, 0.13);
+      --border-strong: rgba(151, 170, 205, 0.23);
+      --text-primary: #edf3ff;
+      --text-secondary: #a8b5cc;
+      --text-muted: #74839f;
+      --input-bg: rgba(12, 20, 37, 0.94);
+      --chip-bg: rgba(8, 14, 27, 0.88);
+      --chip-text: #edf3ff;
+      --shadow-soft: 0 15px 38px -24px rgba(0, 0, 0, 0.72), 0 2px 10px rgba(0, 0, 0, 0.20);
+      --shadow-hover: 0 26px 58px -24px rgba(0, 0, 0, 0.78), 0 0 0 1px var(--border-glow);
+      --glass-tint: rgba(11, 18, 33, 0.88);
+      --bg-mesh:
+        radial-gradient(ellipse at 12% 0%, rgba(60, 82, 180, 0.18), transparent 42%),
+        radial-gradient(ellipse at 92% 7%, rgba(96, 55, 160, 0.15), transparent 38%),
+        linear-gradient(180deg, #0b1221 0%, #080d19 45%, #0a1120 100%);
+    }
+
+    html[data-surface="light"] {
+      --bg-mesh:
+        radial-gradient(ellipse at 8% 0%, rgba(117, 143, 255, 0.15), transparent 42%),
+        radial-gradient(ellipse at 92% 8%, rgba(179, 128, 245, 0.13), transparent 40%),
+        linear-gradient(180deg, #f8faff 0%, #eef2fa 100%);
+    }
+
+    /* Accent Palettes */
+    html[data-accent="periwinkle"] {
+      --accent: #5968e8;
+      --accent-strong: #4351cf;
+      --accent-soft: rgba(89, 104, 232, 0.14);
+      --accent-glow: rgba(89, 104, 232, 0.30);
+      --accent-grad: linear-gradient(135deg, #5865e8 0%, #7c69ed 52%, #56a8f5 100%);
+      --orb-1: rgba(110, 168, 254, 0.48);
+      --orb-2: rgba(155, 138, 255, 0.40);
+      --orb-3: rgba(186, 210, 255, 0.36);
+      --border-glow: rgba(91, 110, 225, 0.28);
+    }
+    html[data-accent="sage"] {
+      --accent: #3d8b6e;
+      --accent-strong: #2f7259;
+      --accent-soft: rgba(61, 139, 110, 0.14);
+      --accent-glow: rgba(61, 139, 110, 0.30);
+      --accent-grad: linear-gradient(135deg, #3d8b6e 0%, #67b89c 100%);
+      --orb-1: rgba(103, 184, 156, 0.44);
+      --orb-2: rgba(162, 224, 196, 0.40);
+      --orb-3: rgba(210, 238, 218, 0.36);
+      --border-glow: rgba(61, 139, 110, 0.28);
+    }
+    html[data-accent="blush"] {
+      --accent: #d96b6b;
+      --accent-strong: #c25555;
+      --accent-soft: rgba(217, 107, 107, 0.14);
+      --accent-glow: rgba(217, 107, 107, 0.30);
+      --accent-grad: linear-gradient(135deg, #e07a6f 0%, #f4a27d 100%);
+      --orb-1: rgba(244, 162, 125, 0.44);
+      --orb-2: rgba(244, 172, 185, 0.40);
+      --orb-3: rgba(255, 214, 196, 0.38);
+      --border-glow: rgba(217, 107, 107, 0.28);
+    }
+    html[data-accent="lavender"] {
+      --accent: #8262d6;
+      --accent-strong: #6d4ec0;
+      --accent-soft: rgba(130, 98, 214, 0.14);
+      --accent-glow: rgba(130, 98, 214, 0.30);
+      --accent-grad: linear-gradient(135deg, #8262d6 0%, #b78df5 100%);
+      --orb-1: rgba(183, 141, 245, 0.44);
+      --orb-2: rgba(212, 184, 255, 0.40);
+      --orb-3: rgba(235, 198, 248, 0.36);
+      --border-glow: rgba(130, 98, 214, 0.28);
+    }
+    html[data-accent="ocean"] {
+      --accent: #2c88a8;
+      --accent-strong: #206f8a;
+      --accent-soft: rgba(44, 136, 168, 0.14);
+      --accent-glow: rgba(44, 136, 168, 0.30);
+      --accent-grad: linear-gradient(135deg, #2c88a8 0%, #58b9d0 100%);
+      --orb-1: rgba(88, 185, 208, 0.44);
+      --orb-2: rgba(138, 218, 224, 0.38);
+      --orb-3: rgba(182, 232, 238, 0.36);
+      --border-glow: rgba(44, 136, 168, 0.28);
+    }
+
+    /* Dusk Surface Orb Adjustments */
+    html[data-surface="dusk"][data-accent="periwinkle"] { --orb-1: rgba(91,110,225,0.26); --orb-2: rgba(132,112,216,0.22); --orb-3: rgba(100,148,220,0.18); }
+    html[data-surface="dusk"][data-accent="sage"]       { --orb-1: rgba(61,139,110,0.26); --orb-2: rgba(88,164,132,0.20); --orb-3: rgba(68,140,126,0.18); }
+    html[data-surface="dusk"][data-accent="blush"]      { --orb-1: rgba(217,107,107,0.24); --orb-2: rgba(214,136,118,0.20); --orb-3: rgba(196,112,138,0.16); }
+    html[data-surface="dusk"][data-accent="lavender"]   { --orb-1: rgba(130,98,214,0.26); --orb-2: rgba(168,128,232,0.20); --orb-3: rgba(142,102,204,0.18); }
+    html[data-surface="dusk"][data-accent="ocean"]      { --orb-1: rgba(44,136,168,0.26); --orb-2: rgba(72,172,192,0.20); --orb-3: rgba(56,148,176,0.18); }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      letter-spacing: -0.012em;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* Single Fixed Ambient Layer (Zero background-attachment:fixed scroll repaint cost) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(ellipse at 8% 12%, var(--orb-1), transparent 42%),
+        radial-gradient(ellipse at 92% 6%, var(--orb-2), transparent 40%),
+        radial-gradient(ellipse at 50% 100%, var(--orb-3), transparent 48%),
+        var(--bg-mesh);
+      contain: strict;
+    }
+
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 100%;
+      z-index: 60;
+      background: var(--accent-grad);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    /* Fast Frosted Glass Surface */
+    .glass {
+      background: var(--glass-tint, var(--bg-surface));
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-soft);
+      transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .glass-strong {
+      background: var(--bg-surface-strong);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-soft);
+      transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    header { padding-top: 14px !important; }
+    header .glass-strong {
+      min-height: 66px;
+      background: color-mix(in srgb, var(--bg-base) 78%, transparent);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 40px -28px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+    }
+
+    #brand-logo > div:first-child {
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      box-shadow: 0 8px 24px -8px var(--accent-glow), inset 0 1px rgba(255, 255, 255, 0.35);
+    }
+    #brand-logo .font-display { letter-spacing: -0.055em; font-size: 19px; }
+    #brand-logo p { letter-spacing: 0.02em; }
+
+    #themeBtn, #spotlightTrigger, #mobileSearchBtn {
+      min-height: 42px;
+      border-color: var(--border-strong) !important;
+      background: var(--input-bg) !important;
+      border-radius: 15px !important;
+    }
+    #themeBtn:hover, #spotlightTrigger:hover, #mobileSearchBtn:hover {
+      border-color: var(--border-glow) !important;
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    #themeMenu {
+      background: var(--bg-surface-strong);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+    }
+
+    .accent-btn {
+      background: var(--accent-grad);
+      color: #ffffff;
+      box-shadow: 0 10px 24px -10px var(--accent-glow);
+    }
+    .accent-btn:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 14px 28px -8px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+    .accent-btn:active { transform: translateY(0) scale(0.97); }
+
+    .accent-pill-active {
+      background: var(--accent-grad) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 8px 20px -8px var(--accent-glow);
+    }
+
+    .text-accent { color: var(--accent); }
+    .bg-accent-soft { background: var(--accent-soft); }
+
+    /* Collection Header */
+    main {
+      max-width: 1480px !important;
+      padding-top: 26px !important;
+    }
+    .gv-collection-heading { padding: 2px 3px 0; margin-top: 4px; }
+    .gv-section-kicker {
+      font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .gv-collection-heading h2 {
+      margin-top: 6px;
+      font: 800 clamp(23px, 3vw, 30px)/1.15 'Plus Jakarta Sans', Inter, sans-serif;
+      letter-spacing: -0.045em;
+    }
+    .gv-section-subtitle { margin-top: 6px; color: var(--text-muted); font-size: 12px; }
+    .gv-collection-tag {
+      padding: 8px 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      background: var(--bg-surface);
+    }
+
+    /* Filter Bar & Controls */
+    #categoryBar { position: relative; gap: 4px; padding: 3px; }
+    #categoryBar button[data-cat] { padding: 9px 16px !important; font-size: 11px !important; letter-spacing: -0.01em; }
+    #catIndicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 0;
+      border-radius: 9999px;
+      background: var(--accent-grad);
+      box-shadow: 0 8px 20px -8px var(--accent-glow);
+      transition: transform 0.28s cubic-bezier(0.34, 1.36, 0.64, 1), width 0.28s cubic-bezier(0.34, 1.36, 0.64, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #favFilterBtn, #sortSelect, #viewBentoBtn, #viewGridBtn {
+      min-height: 38px;
+      border-color: var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+    #favFilterBtn:hover, #sortSelect:hover, #viewBentoBtn:hover, #viewGridBtn:hover {
+      border-color: var(--border-glow);
+    }
+    #favFilterBtn.accent-pill-active #favCount {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+    #sortSelect { color: var(--text-primary); }
+    #resultsLabel { font-size: 11px !important; font-weight: 700 !important; letter-spacing: 0.04em; }
+
+    /* Fast Card Entrance */
+    @keyframes cardEnter {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .card-enter {
+      animation: cardEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    /* GPU-Friendly Game Grid & Cards */
+    #gamesContainer {
+      grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)) !important;
+      gap: 19px !important;
+    }
+    .game-card {
+      position: relative;
+      border-radius: 25px;
+      border: 1px solid var(--border-hairline);
+      background: var(--card-bg);
+      box-shadow: 0 16px 38px -28px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.08);
+      contain: layout style paint;
+      backface-visibility: hidden;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-glow);
+      box-shadow: 0 28px 54px -28px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-glow);
+    }
+    .game-card .card-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.26), transparent 60%);
+      z-index: 2;
+    }
+    html[data-surface="dusk"] .game-card .card-sheen {
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.10), transparent 60%);
+    }
+    .game-card:hover .card-sheen { opacity: 1; }
+    .game-card > div:nth-child(2) { background: rgba(16, 26, 45, 0.35); }
+    .card-cover {
+      filter: saturate(1.05);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .game-card:hover .card-cover { transform: scale(1.04); }
+    .game-card > div:last-child { padding: 17px !important; min-height: 96px; }
+    .game-card h3 { font-size: 15px !important; letter-spacing: -0.025em; color: var(--text-primary); }
+    .game-card > div:last-child > div:last-child { padding-top: 4px; }
+    .game-card button[data-share-id], .game-card button[data-fav-id] { border-radius: 12px !important; }
+    .card-actions-overlay {
+      left: 12px !important;
+      right: 12px !important;
+      bottom: 12px !important;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .game-card .card-actions-overlay a { border-radius: 12px !important; }
+    .game-card:hover .card-actions-overlay,
+    .game-card:focus-within .card-actions-overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (hover: none) {
+      .card-actions-overlay { opacity: 1; transform: translateY(0); }
+      .game-card .card-sheen { display: none; }
+    }
+
+    #emptyState { border-radius: 26px !important; border-color: var(--border-strong); }
+
+    /* Modals: Zero GPU compositing or blur while closed */
+    .modal-backdrop {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      overscroll-behavior: contain;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+    }
+    .modal-panel {
+      border-radius: 26px !important;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.35);
+      transform: translateY(14px) scale(0.97);
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    #detailModal .modal-panel,
+    #formModal .modal-panel,
+    #adminModal .modal-panel,
+    #spotlightModal .modal-panel,
+    #safePanel {
+      background: var(--bg-surface-strong);
+      border-color: var(--border-strong);
+    }
+
+    input, textarea, select { color: var(--text-primary); }
+    input::placeholder, textarea::placeholder { color: var(--text-muted) !important; opacity: 0.85; }
+    img { background-color: rgba(120, 130, 160, 0.06); }
+    footer > div { border-color: var(--border-hairline); background: var(--bg-surface) !important; }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 62%, white);
+      outline-offset: 2px;
+    }
+
+    /* Toast Progress Animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(28px) scale(0.94); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to   { opacity: 0; transform: translateX(28px) scale(0.94); }
+    }
+    @keyframes shrinkBar {
+      from { transform: scaleX(1); }
+      to   { transform: scaleX(0); }
+    }
+    .toast-item { animation: toastIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .toast-item.leaving { animation: toastOut 0.26s ease forwards; }
+    .toast-bar {
+      transform-origin: left center;
+      animation: shrinkBar 3.2s linear forwards;
+    }
+
+    /* Tactile Button Ripple & Bounce */
+    button, .accent-btn, .game-card a[href^="http"], .view-toggle-btn {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.18s ease, background-color 0.18s ease;
+    }
+    button:active, .accent-btn:active, .game-card a[href^="http"]:active {
+      transform: scale(0.96) !important;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      transform: scale(0);
+      opacity: 0.5;
+      background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.25) 55%, transparent 72%);
+      animation: rippleExpand 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 20;
+    }
+    html[data-surface="light"] .ripple-wave.dark-ripple {
+      background: radial-gradient(circle, var(--accent-glow) 0%, rgba(91, 110, 225, 0.08) 60%, transparent 75%);
+    }
+    @keyframes rippleExpand {
+      to { transform: scale(2.6); opacity: 0; }
+    }
+
+    /* Download Launch Overlay */
+    .dl-ring-track { stroke: var(--border-strong); }
+    .dl-ring-fill {
+      stroke: url(#dlGrad);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.08s linear;
+    }
+    @keyframes dlArrowPulse {
+      0%, 100% { transform: translateY(-2px); opacity: 0.9; }
+      50%      { transform: translateY(3px); opacity: 1; }
+    }
+    .dl-arrow-anim { animation: dlArrowPulse 0.9s ease-in-out infinite; }
+    @keyframes dlCompletePop {
+      0%   { transform: scale(0.92); box-shadow: 0 0 0 0 var(--accent-glow); }
+      50%  { transform: scale(1.06); box-shadow: 0 0 0 22px transparent; }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+    }
+    .dl-complete-pulse { animation: dlCompletePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .dl-particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--accent-grad);
+      box-shadow: 0 0 12px var(--accent-glow);
+      pointer-events: none;
+      left: 50%;
+      top: 50%;
+      opacity: 0;
+      animation: dlBurst 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes dlBurst {
+      0%   { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      20%  { opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+    }
+
+    /* Screenshot Crossfade & Scrollbars */
+    .gallery-img { transition: opacity 0.24s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--accent-glow); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* Logo Click Pulse & Safe Modal Animations */
+    #brand-logo { user-select: none; -webkit-user-select: none; }
+    @keyframes logoBump {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .logo-bump { animation: logoBump 0.24s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes safeShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .safe-shake { animation: safeShake 0.42s ease; border-color: rgba(244, 63, 94, 0.7) !important; box-shadow: 0 0 32px -6px rgba(244, 63, 94, 0.45) !important; }
+    .safe-unlocked { border-color: rgba(16, 185, 129, 0.7) !important; box-shadow: 0 0 36px -6px rgba(16, 185, 129, 0.5) !important; }
+    #safeModal { display: flex; }
+    #safeDial { transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease; }
+
+    /* Responsive Layout Breakpoints */
+    @media (min-width: 1200px) {
+      #gamesContainer { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    }
+    @media (max-width: 767px) {
+      main { padding-top: 20px !important; }
+      #gamesContainer { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+      .game-card { border-radius: 18px; }
+      .game-card:hover { transform: none; }
+      .game-card > div:last-child { padding: 12px !important; }
+      .gv-collection-tag { display: none; }
+      header .glass-strong { backdrop-filter: none; -webkit-backdrop-filter: none; }
+    }
+    @media (max-width: 420px) {
+      #gamesContainer { grid-template-columns: minmax(0, 1fr) !important; }
+      #categoryBar button[data-cat] { padding: 8px 13px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Lightweight Fixed Ambient Background -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Top Scroll Progress Hairline -->
+  <div id="scrollProgress"></div>
+
+  <!-- Floating Frosted Navbar -->
+  <header class="sticky top-0 z-30 pt-3 px-3 sm:px-6 lg:px-8">
+    <div class="max-w-[1400px] mx-auto glass-strong rounded-[24px] px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button type="button" id="brand-logo" class="flex items-center gap-2.5 shrink-0 group text-left cursor-pointer focus:outline-none">
+        <div class="w-9 h-9 rounded-2xl accent-btn flex items-center justify-center shadow-md">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7.5 3.6v5.2c0 4.6-3.1 8.6-7.5 9.9-4.4-1.3-7.5-5.3-7.5-9.9V6.6L12 3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 11.8l1.8 1.8 3.4-3.6"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-[17px] tracking-tight">GameVault</span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent-soft text-accent">
+              <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+              Ad-Free
+            </span>
+          </div>
+          <p class="hidden sm:block text-[11px]" style="color: var(--text-muted)">Curated Direct Download Vault</p>
+        </div>
+      </button>
+
+      <!-- Desktop Spotlight Search Trigger -->
+      <button type="button" id="spotlightTrigger" class="hidden md:flex items-center justify-between gap-3 flex-1 max-w-md px-3.5 py-2 rounded-2xl border text-xs transition" style="color: var(--text-muted);" title="Quick Search (Ctrl+K or /)">
+        <span class="flex items-center gap-2 truncate">
+          <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+          <span class="truncate">Search games, genres, versions...</span>
+        </span>
+        <kbd class="px-1.5 py-0.5 rounded-md text-[10px] font-mono border shrink-0" style="border-color: var(--border-strong);">Ctrl K</kbd>
+      </button>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Mobile Search Icon -->
+        <button id="mobileSearchBtn" class="md:hidden p-2.5 rounded-2xl border transition" aria-label="Search">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+        </button>
+
+        <!-- Theme Accent Switcher -->
+        <div class="relative" id="themeWrapper">
+          <button id="themeBtn" class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl border transition hover:scale-[1.03]" title="Theme & Accent">
+            <span class="w-4 h-4 rounded-full shadow-inner ring-2 ring-white/70" style="background: var(--accent-grad);"></span>
+            <span class="hidden lg:inline text-xs font-semibold">Theme</span>
+          </button>
+
+          <div id="themeMenu" class="hidden absolute right-0 mt-2.5 w-64 glass-strong rounded-[24px] p-4 z-50 border" style="border-color: var(--border-strong);">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-display text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted)">Surface</span>
+              <div class="flex p-1 rounded-full border" style="background: var(--input-bg); border-color: var(--border-hairline);">
+                <button data-surface-pick="light" class="surface-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition">Pearl</button>
+                <button data-surface-pick="dusk" class="surface-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition">Dusk</button>
+              </div>
+            </div>
+
+            <div class="font-display text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted)">Accent Palette</div>
+            <div class="grid grid-cols-5 gap-2">
+              <button data-accent-pick="periwinkle" class="accent-swatch group flex flex-col items-center gap-1" title="Periwinkle">
+                <span class="w-8 h-8 rounded-full transition transform group-hover:scale-110" style="background: linear-gradient(135deg,#5b6ee1,#6ea8fe);"></span>
+                <span class="text-[9px] font-medium" style="color: var(--text-secondary)">Sky</span>
+              </button>
+              <button data-accent-pick="sage" class="accent-swatch group flex flex-col items-center gap-1" title="Sage">
+                <span class="w-8 h-8 rounded-full transition transform group-hover:scale-110" style="background: linear-gradient(135deg,#3d8b6e,#67b89c);"></span>
+                <span class="text-[9px] font-medium" style="color: var(--text-secondary)">Sage</span>
+              </button>
+              <button data-accent-pick="blush" class="accent-swatch group flex flex-col items-center gap-1" title="Blush">
+                <span class="w-8 h-8 rounded-full transition transform group-hover:scale-110" style="background: linear-gradient(135deg,#e07a6f,#f4a27d);"></span>
+                <span class="text-[9px] font-medium" style="color: var(--text-secondary)">Blush</span>
+              </button>
+              <button data-accent-pick="lavender" class="accent-swatch group flex flex-col items-center gap-1" title="Lavender">
+                <span class="w-8 h-8 rounded-full transition transform group-hover:scale-110" style="background: linear-gradient(135deg,#8262d6,#b78df5);"></span>
+                <span class="text-[9px] font-medium" style="color: var(--text-secondary)">Lilac</span>
+              </button>
+              <button data-accent-pick="ocean" class="accent-swatch group flex flex-col items-center gap-1" title="Ocean">
+                <span class="w-8 h-8 rounded-full transition transform group-hover:scale-110" style="background: linear-gradient(135deg,#2c88a8,#58b9d0);"></span>
+                <span class="text-[9px] font-medium" style="color: var(--text-secondary)">Ocean</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vault Admin Controls (Hidden until unlocked) -->
+        <button id="adminPanelBtn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-semibold transition hover:scale-[1.03]" style="background: var(--input-bg); border-color: var(--border-glow); color: var(--accent);">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          <span class="hidden sm:inline">Vault</span>
+        </button>
+        <button id="addGameBtn" class="hidden accent-btn inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span class="hidden sm:inline">Add Game</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-[1400px] mx-auto px-3 sm:px-6 lg:px-8 pt-5 pb-16 space-y-7">
+
+    <!-- Discover Collection Heading -->
+    <section class="gv-collection-heading flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div>
+        <p class="gv-section-kicker">DISCOVER</p>
+        <h2>Explore the collection</h2>
+        <p class="gv-section-subtitle">Find something new to play, or return to a favourite.</p>
+      </div>
+      <span class="gv-collection-tag">YOUR PERSONAL GAME INDEX</span>
+    </section>
+
+    <!-- Tactile Filter & View Controls -->
+    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <!-- Animated Category Pill Bar -->
+      <div class="glass rounded-full p-1 overflow-x-auto no-scrollbar max-w-full">
+        <div id="categoryBar" class="relative inline-flex items-center gap-0.5 min-w-max">
+          <div id="catIndicator"></div>
+        </div>
+      </div>
+
+      <!-- Right Filter Tools -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="favFilterBtn" class="glass inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition hover:scale-[1.02]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          Favorites
+          <span id="favCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-accent-soft text-accent">0</span>
+        </button>
+
+        <div class="relative">
+          <select id="sortSelect" class="glass appearance-none pl-3.5 pr-8 py-2 rounded-full text-xs font-semibold focus:outline-none cursor-pointer">
+            <option value="newest">Newest First</option>
+            <option value="name">Name A → Z</option>
+            <option value="size">Largest Size</option>
+          </select>
+          <svg class="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+
+        <div class="glass rounded-full p-1 inline-flex items-center gap-0.5">
+          <button id="viewBentoBtn" class="view-toggle-btn px-3 py-1.5 rounded-full text-xs font-semibold transition accent-pill-active" title="Editorial Bento Grid">Bento</button>
+          <button id="viewGridBtn" class="view-toggle-btn px-3 py-1.5 rounded-full text-xs font-semibold transition" title="Uniform Poster Grid">Grid</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Library Grid -->
+    <section>
+      <div class="flex items-center justify-between mb-4 px-1">
+        <p id="resultsLabel" class="text-xs font-medium" style="color: var(--text-muted);"></p>
+        <p class="hidden sm:flex items-center gap-2 text-[11px]" style="color: var(--text-muted);">
+          Press <kbd class="px-1.5 py-0.5 rounded-md font-mono border" style="border-color: var(--border-strong);">/</kbd> to search •
+          <kbd class="px-1.5 py-0.5 rounded-md font-mono border" style="border-color: var(--border-strong);">← →</kbd> gallery •
+          <kbd class="px-1.5 py-0.5 rounded-md font-mono border" style="border-color: var(--border-strong);">Esc</kbd> close
+        </p>
+      </div>
+
+      <div id="gamesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden glass rounded-[28px] py-20 px-6 text-center">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-accent-soft text-accent flex items-center justify-center mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+        </div>
+        <h3 class="font-display text-xl font-bold">No matching games</h3>
+        <p class="text-sm mt-1.5 max-w-sm mx-auto" style="color: var(--text-secondary);">Try another filter or search keyword, or add a fresh entry to your vault.</p>
+        <button id="emptyClearBtn" class="mt-5 accent-btn px-5 py-2.5 rounded-2xl text-sm font-semibold">Reset Filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-auto px-3 sm:px-6 lg:px-8 pb-6">
+    <div class="max-w-[1400px] mx-auto glass rounded-[22px] px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style="color: var(--text-muted);">
+      <span class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        Direct multi-host links • Verify SHA-256 before extracting • Zero ads or popups
+      </span>
+      <span>Synced with your cloud library — unlock the <strong style="color: var(--text-secondary);">Vault</strong> for library tools</span>
+    </div>
+  </footer>
+
+  <!-- Spotlight Search Overlay (Ctrl+K / '/') -->
+  <div id="spotlightModal" class="modal-backdrop fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/35">
+    <div class="modal-panel w-full max-w-xl glass-strong rounded-[28px] overflow-hidden border" style="border-color: var(--border-strong);">
+      <div class="flex items-center gap-3 px-5 py-4 border-b" style="border-color: var(--border-hairline);">
+        <svg class="w-5 h-5 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+        <input id="spotlightInput" type="text" placeholder="Type a game title, genre, version, or mode..." class="w-full bg-transparent text-base font-medium focus:outline-none">
+        <kbd class="px-2 py-0.5 rounded-lg text-[10px] font-mono border shrink-0" style="border-color: var(--border-strong); color: var(--text-muted);">Esc</kbd>
+      </div>
+      <div id="spotlightResults" class="max-h-[340px] overflow-y-auto p-2.5 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Game Details + Interactive Screenshot Gallery Modal -->
+  <div id="detailModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/40">
+    <div class="modal-panel w-full max-w-4xl max-h-[92vh] glass-strong rounded-[32px] overflow-hidden border flex flex-col" style="border-color: var(--border-strong);">
+      <div class="px-6 py-4 flex items-center justify-between gap-4 border-b shrink-0" style="border-color: var(--border-hairline);">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="dCategory" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-accent-soft text-accent shrink-0"></span>
+          <span id="dMode" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0" style="border-color: var(--border-hairline); color: var(--text-secondary);"></span>
+          <h2 id="dTitle" class="font-display font-extrabold text-lg sm:text-xl truncate"></h2>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="dFavBtn" class="p-2 rounded-xl border transition hover:scale-105" style="border-color: var(--border-hairline);" title="Toggle Favorite">
+            <svg id="dFavIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button id="dShareBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition hover:scale-105" style="border-color: var(--border-hairline);" title="Copy Direct Game Link">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            <span class="hidden sm:inline">Share</span>
+          </button>
+          <button id="closeDetailBtn" class="p-2 rounded-xl border transition hover:scale-105" style="border-color: var(--border-hairline);" aria-label="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto p-5 sm:p-6 space-y-6">
+        <div class="space-y-3">
+          <div class="relative aspect-[16/9] w-full rounded-[24px] overflow-hidden bg-black/10 group cursor-zoom-in" id="galleryStage">
+            <img id="galleryMainImg" src="" alt="" class="gallery-img w-full h-full object-cover">
+            <button id="galleryPrevBtn" class="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/85 hover:bg-white text-slate-900 shadow-lg transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100" aria-label="Previous screenshot">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button id="galleryNextBtn" class="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/85 hover:bg-white text-slate-900 shadow-lg transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100" aria-label="Next screenshot">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/60 text-white flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zM11 8v6m-3-3h6"/></svg>
+              <span id="galleryCounter">1 / 1</span>
+            </div>
+          </div>
+          <div id="galleryThumbs" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="md:col-span-2 space-y-4">
+            <div>
+              <h3 class="font-display text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Overview</h3>
+              <p id="dDesc" class="text-sm leading-relaxed" style="color: var(--text-secondary);"></p>
+            </div>
+            <div class="rounded-[20px] p-4 border" style="background: var(--input-bg); border-color: var(--border-hairline);">
+              <h3 class="font-display text-xs font-bold uppercase tracking-wider mb-1" style="color: var(--text-muted);">Install & Extract Notes</h3>
+              <p id="dNotes" class="text-sm leading-relaxed" style="color: var(--text-secondary);"></p>
+            </div>
+            <div id="dHashWrap" class="hidden rounded-[20px] p-4 border" style="background: var(--input-bg); border-color: var(--border-hairline);">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <h3 class="font-display text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">SHA-256 Checksum</h3>
+                <button id="dCopyHashBtn" class="text-xs font-semibold text-accent hover:underline">Copy Hash</button>
+              </div>
+              <code id="dHash" class="block text-xs font-mono break-all" style="color: var(--text-primary);"></code>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="rounded-[22px] p-4 border space-y-2.5 text-sm" style="background: var(--input-bg); border-color: var(--border-hairline);">
+              <div class="flex items-center justify-between"><span style="color: var(--text-muted);">Version</span><span id="dVersion" class="font-mono font-semibold text-xs"></span></div>
+              <div class="flex items-center justify-between"><span style="color: var(--text-muted);">File Size</span><span id="dSize" class="font-semibold text-xs"></span></div>
+              <div class="flex items-center justify-between"><span style="color: var(--text-muted);">Uploaded</span><span id="dDate" class="font-medium text-xs"></span></div>
+              <div class="flex items-center justify-between"><span style="color: var(--text-muted);">Status</span><span class="inline-flex items-center gap-1 text-emerald-500 font-semibold text-xs">Verified Clean</span></div>
+            </div>
+
+            <div id="dDownloadsWrap" class="space-y-2"></div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button id="dEditBtn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border transition hover:bg-white/5" style="border-color: var(--border-hairline);">Edit</button>
+              <button id="dDeleteBtn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-500 border border-rose-500/20 bg-rose-500/5 hover:bg-rose-500/10 transition">Delete</button>
+              <div id="dDeleteConfirm" class="hidden flex-1 flex items-center justify-center gap-1.5 bg-rose-500/10 border border-rose-500/30 rounded-xl px-2 py-2">
+                <button id="dConfirmYes" class="text-[11px] font-bold text-white bg-rose-500 px-2.5 py-1 rounded-lg">Yes</button>
+                <button id="dConfirmNo" class="text-[11px] font-semibold text-rose-500 px-2 py-1">No</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Lightbox for Screenshots -->
+  <div id="lightboxModal" class="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85">
+    <button id="lbCloseBtn" class="absolute top-5 right-5 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition" aria-label="Close Lightbox">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <button id="lbPrevBtn" class="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition" aria-label="Previous image">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <img id="lbImg" src="" alt="" class="modal-panel max-w-[92vw] max-h-[86vh] rounded-2xl shadow-2xl object-contain">
+    <button id="lbNextBtn" class="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition" aria-label="Next image">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div id="lbCounter" class="absolute bottom-5 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-white/15 text-white text-xs font-medium"></div>
+  </div>
+
+  <!-- Add / Edit Game Modal -->
+  <div id="formModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/40">
+    <div class="modal-panel w-full max-w-2xl max-h-[92vh] glass-strong rounded-[32px] overflow-hidden border flex flex-col" style="border-color: var(--border-strong);">
+      <div class="px-6 py-4 flex items-center justify-between border-b shrink-0" style="border-color: var(--border-hairline);">
+        <h2 id="formTitle" class="font-display font-extrabold text-lg">Add New Game</h2>
+        <button id="closeFormBtn" class="p-2 rounded-xl border transition" style="border-color: var(--border-hairline);" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="gameForm" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="fId">
+        <div class="flex flex-col sm:flex-row gap-4">
+          <div class="w-28 sm:w-32 shrink-0">
+            <div class="text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Cover Preview</div>
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden border flex items-center justify-center bg-accent-soft" style="border-color: var(--border-hairline);">
+              <img id="fCoverPreview" src="" alt="" class="hidden w-full h-full object-cover">
+              <span id="fCoverEmpty" class="text-[10px] font-medium text-accent text-center px-2">Live Preview</span>
+            </div>
+          </div>
+
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Game Title *</label>
+              <input id="fTitle" required type="text" placeholder="e.g. Cloudspire Citadel" class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none" style="background: var(--input-bg); border-color: var(--border-hairline);">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Category *</label>
+              <select id="fCategory" class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none" style="background: var(--input-bg); border-color: var(--border-hairline);">
+                <option value="Action">Action</option>
+                <option value="RPG">RPG</option>
+                <option value="Co-op">Co-op</option>
+                <option value="Indie">Indie</option>
+                <option value="Horror">Horror</option>
+                <option value="Racing">Racing</option>
+                <option value="Strategy">Strategy</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Mode</label>
+              <select id="fMode" class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none" style="background: var(--input-bg); border-color: var(--border-hairline);">
+                <option value="Solo">Solo</option>
+                <option value="Co-op">Co-op</option>
+                <option value="Online MP">Online MP</option>
+                <option value="LAN">LAN</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Version *</label>
+              <input id="fVersion" required type="text" placeholder="e.g. v1.8.0" class="w-full px-3.5 py-2 rounded-xl border text-sm font-mono focus:outline-none" style="background: var(--input-bg); border-color: var(--border-hairline);">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">File Size *</label>
+              <input id="fSize" required type="text" placeholder="e.g. 11.2 GB" class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none" style="background: var(--input-bg); border-color: var(--border-hairline);">
+            </div>
+          </div>
+        </div>
+
+        <!-- Customizable Multi-File & Multi-Host Download Links -->
+        <div class="rounded-2xl p-3.5 border space-y-3" style="background: var(--input-bg); border-color: var(--border-hairline);">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <label class="block text-xs font-bold" style="color: var(--text-primary);">Download Buttons & Links *</label>
+              <p class="text-[11px]" style="color: var(--text-muted);">Add 1, 2, or more files/mirrors from GoFile or any other website and set each button's title.</p>
+            </div>
+            <button type="button" id="addDownloadRowBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-accent-soft text-accent hover:brightness-95 transition shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Add Link
+            </button>
+          </div>
+          <div id="downloadLinksList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold" style="color: var(--text-secondary);">Cover Image URL or Upload</label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-accent-soft text-accent cursor-pointer hover:brightness-95 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                Upload from PC
+                <input id="fCoverFile" type="file" accept="image/*" class="hidden">
+              </label>
+            </div>
+            <input id="fCover" type="text" placeholder="https://images.unsplash.com/... or click Upload from PC" class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none" style="background: var(--input-bg); border-color: var(--border-hairline);">
+          </div>
+          <div class="sm:col-span-2">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold" style="color: var(--text-secondary);">Screenshot URLs <span class="font-normal" style="color: var(--text-muted);">(one per line or upload)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-accent-soft text-accent cursor-pointer hover:brightness-95 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                Upload Screenshots
+                <input id="fScreenshotsFile" type="file" accept="image/*" multiple class="hidden">
+              </label>
+            </div>
+            <textarea id="fScreenshots" rows="2" placeholder="https://images.unsplash.com/shot1.jpg&#10;https://images.unsplash.com/shot2.jpg" class="w-full px-3.5 py-2 rounded-xl border text-xs font-mono focus:outline-none resize-none" style="background: var(--input-bg); border-color: var(--border-hairline);"></textarea>
+            <div id="fShotsPreview" class="flex items-center gap-2 mt-2 overflow-x-auto no-scrollbar"></div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">SHA-256 Checksum (optional)</label>
+            <input id="fHash" type="text" placeholder="Optional SHA-256 verification hash" class="w-full px-3.5 py-2 rounded-xl border text-xs font-mono focus:outline-none" style="background: var(--input-bg); border-color: var(--border-hairline);">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Short Description</label>
+            <textarea id="fDesc" rows="2" placeholder="What makes this game fun to play?" class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none resize-none" style="background: var(--input-bg); border-color: var(--border-hairline);"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Install / Extract Notes</label>
+            <textarea id="fNotes" rows="2" placeholder="Extract with 7-Zip and run game.exe" class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none resize-none" style="background: var(--input-bg); border-color: var(--border-hairline);"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t" style="border-color: var(--border-hairline);">
+          <button type="button" id="cancelFormBtn" class="px-4 py-2 rounded-xl text-sm font-semibold transition hover:bg-black/5">Cancel</button>
+          <button type="submit" class="accent-btn px-5 py-2.5 rounded-2xl text-sm font-semibold">Save to Vault</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toastStack" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2.5 w-[310px] max-w-[calc(100vw-2.5rem)] pointer-events-none"></div>
+
+  <!-- Animated Download Launch Overlay -->
+  <div id="downloadModal" class="modal-backdrop fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/45">
+    <div id="downloadPanel" class="modal-panel relative w-full max-w-sm glass-strong rounded-[32px] p-7 text-center border overflow-hidden" style="border-color: var(--border-strong);">
+      <div id="dlParticles" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+      <div id="dlRingWrap" class="relative w-28 h-28 mx-auto mb-5 flex items-center justify-center">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="dlGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color: var(--accent);"/>
+              <stop offset="100%" style="stop-color: var(--orb-1);"/>
+            </linearGradient>
+          </defs>
+          <circle class="dl-ring-track" cx="60" cy="60" r="50" fill="none" stroke-width="7"></circle>
+          <circle id="dlRingFill" class="dl-ring-fill" cx="60" cy="60" r="50" fill="none" stroke-width="7" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <svg id="dlArrowIcon" class="w-9 h-9 text-accent dl-arrow-anim" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/>
+          </svg>
+          <svg id="dlCheckIcon" class="hidden w-10 h-10 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+      </div>
+
+      <h3 id="dlGameTitle" class="font-display font-extrabold text-lg truncate relative z-10">Preparing Download</h3>
+      <p id="dlStatusText" class="text-xs font-semibold mt-1 text-accent relative z-10">Preparing link...</p>
+      <p id="dlPercentText" class="font-mono text-[11px] mt-1.5 relative z-10" style="color: var(--text-muted);">0%</p>
+
+      <button id="dlCancelBtn" class="mt-5 px-5 py-2 rounded-2xl text-xs font-semibold border transition hover:bg-black/5 relative z-10" style="border-color: var(--border-strong); color: var(--text-secondary);">
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <!-- Safe Unlock Modal (Triple-click Logo or Ctrl+Shift+A) -->
+  <div id="safeModal" class="modal-backdrop fixed inset-0 z-[100] items-center justify-center p-4 bg-black/50">
+    <div id="safePanel" class="modal-panel w-full max-w-xs glass-strong rounded-[32px] p-7 text-center border transition-all duration-300" style="border-color: var(--border-glow);">
+      <div id="safeDial" class="relative w-24 h-24 mx-auto mb-5 rounded-full border-4 flex items-center justify-center shadow-inner" style="background: var(--input-bg); border-color: var(--accent);">
+        <span class="w-2.5 h-2.5 rounded-full absolute top-1.5" style="background: var(--accent);"></span>
+        <svg id="safeLockIcon" class="w-8 h-8 text-accent" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <rect x="5" y="11" width="14" height="9" rx="2"/>
+          <path stroke-linecap="round" d="M8 11V8a4 4 0 018 0v3"/>
+        </svg>
+      </div>
+      <h3 class="font-display font-extrabold text-lg">Vault Safe</h3>
+      <form id="safeForm" class="mt-4 space-y-3">
+        <input id="safePinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" class="w-full text-center tracking-[0.55em] font-mono text-lg px-4 py-2.5 rounded-2xl border focus:outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
+        <div class="flex items-center gap-2">
+          <button type="button" id="safeCloseBtn" class="flex-1 px-4 py-2.5 rounded-2xl text-xs font-semibold border transition hover:bg-black/5" style="border-color: var(--border-hairline);">Close</button>
+          <button type="submit" class="flex-1 accent-btn px-4 py-2.5 rounded-2xl text-xs font-semibold">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dedicated Admin Panel Modal -->
+  <div id="adminModal" class="modal-backdrop fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6 bg-black/45">
+    <div class="modal-panel w-full max-w-3xl max-h-[88vh] glass-strong rounded-[32px] overflow-hidden border flex flex-col" style="border-color: var(--border-strong);">
+      <div class="px-6 py-4 flex items-center justify-between border-b shrink-0" style="border-color: var(--border-hairline);">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h2 class="font-display font-extrabold text-lg">Admin Control Panel</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="adminLockBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-500 border border-rose-500/25 bg-rose-500/5 hover:bg-rose-500/10 transition">Lock Vault</button>
+          <button id="closeAdminBtn" class="p-2 rounded-xl border transition" style="border-color: var(--border-hairline);" aria-label="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl p-4 border" style="background: var(--input-bg); border-color: var(--border-hairline);">
+            <div class="text-[11px] font-semibold" style="color: var(--text-muted);">Total Games</div>
+            <div id="adminTotalGames" class="font-display font-extrabold text-2xl mt-1">0</div>
+          </div>
+          <button id="adminAddBtn" class="accent-btn rounded-2xl p-4 text-left flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold">Add New Game</div>
+              <div class="text-[11px] opacity-85 mt-0.5">Multi-host links & cover</div>
+            </div>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </button>
+          <button id="exportBtn" class="rounded-2xl p-4 border text-left flex items-center justify-between transition hover:bg-white/5" style="background: var(--input-bg); border-color: var(--border-strong);">
+            <div>
+              <div class="text-xs font-bold">Export games.json</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Download a library backup</div>
+            </div>
+            <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          </button>
+          <button id="importBtn" class="rounded-2xl p-4 border text-left flex items-center justify-between transition hover:bg-white/5" style="background: var(--input-bg); border-color: var(--border-strong);">
+            <div>
+              <div class="text-xs font-bold">Import JSON</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Restore a saved library</div>
+            </div>
+            <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          </button>
+          <button id="resetBtn" class="sm:col-span-2 rounded-2xl p-4 border text-left flex items-center justify-between transition hover:bg-white/5" style="background: var(--input-bg); border-color: var(--border-strong); color: var(--text-muted);">
+            <div>
+              <div id="resetBtnTitle" class="text-xs font-bold">Restore Sample Games</div>
+              <div id="resetBtnSub" class="text-[11px] mt-0.5">Replace the current list with default samples</div>
+            </div>
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <input type="file" id="importInput" accept=".json,application/json" class="hidden">
+        </div>
+
+        <div>
+          <h3 class="font-display text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">Manage Library</h3>
+          <div id="adminGamesList" class="space-y-2 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // UI gate only: a PIN embedded in static HTML is visible to site visitors.
+    // Use Firebase Authentication + restrictive database rules for real admin security.
+    const ADMIN_PIN = '6778';
+    const STORAGE_KEY = 'gamevault_soft_v3';
+    const FAV_KEY = 'gamevault_favs_v3';
+    const THEME_KEY = 'gamevault_theme_v4';
+    const FIREBASE_DB_URL = 'https://gamevault-e325b-default-rtdb.asia-southeast1.firebasedatabase.app/games.json';
+    let isAdmin = false;
+    let logoClickCount = 0;
+    let logoClickTimer = null;
+    let safeDialAngle = 0;
+    let resetArmed = false;
+    let resetArmTimer = null;
+
+    const CATEGORIES = ['All', 'Action', 'RPG', 'Co-op', 'Indie', 'Horror', 'Racing', 'Strategy'];
+
+    const SAMPLE_GAMES = [
+      {
+        id: 'cloudspire-citadel',
+        title: 'Cloudspire Citadel',
+        category: 'Co-op',
+        mode: 'Co-op',
+        version: 'v1.8.0',
+        size: '11.2 GB',
+        url: 'https://gofile.io/d/cloudspire',
+        mirrorUrl: '',
+        cover: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=85',
+        screenshots: [
+          'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=1200&q=85'
+        ],
+        hash: 'a9f3e2c1b4d876543210fedcba9876543210a1b2c3d4e5f60718293a4b5c6d7e',
+        desc: 'Build skyward sanctuaries, glide between floating islands, and solve atmospheric puzzles together in 2–4 player co-op.',
+        notes: 'Portable archive. Unzip anywhere and run Cloudspire.exe as normal user.',
+        addedAt: 1766000000000
+      },
+      {
+        id: 'verdant-chronicles',
+        title: 'Verdant Chronicles',
+        category: 'RPG',
+        mode: 'Solo',
+        version: 'v1.5.4',
+        size: '28.6 GB',
+        url: 'https://gofile.io/d/verdant',
+        mirrorUrl: 'https://www.mediafire.com/file/verdant-part2',
+        downloads: [
+          { label: 'Part 1 (GoFile)', url: 'https://gofile.io/d/verdant' },
+          { label: 'Part 2 (MediaFire)', url: 'https://www.mediafire.com/file/verdant-part2' }
+        ],
+        cover: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85',
+        screenshots: [
+          'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?auto=format&fit=crop&w=1200&q=85'
+        ],
+        hash: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+        desc: 'A painterly open-world adventure set across sunlit ruins, quiet valleys, and forgotten botanical citadels.',
+        notes: 'Includes all expansions. Install Visual C++ Redist if missing, then run Verdant.exe.',
+        addedAt: 1765900000000
+      },
+      {
+        id: 'atelier-driftwood',
+        title: 'Atelier Driftwood',
+        category: 'Indie',
+        mode: 'Solo',
+        version: 'v3.0.2',
+        size: '2.4 GB',
+        url: 'https://gofile.io/d/atelier',
+        mirrorUrl: '',
+        cover: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=900&q=85',
+        screenshots: [
+          'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=85'
+        ],
+        hash: '5b41e6b3f92d4a7c8e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d',
+        desc: 'Cozy craft-and-restore indie gem with soothing soundscapes, tactile physics, and zero time pressure.',
+        notes: 'No installer needed. Just extract and launch Driftwood.exe.',
+        addedAt: 1765800000000
+      },
+      {
+        id: 'pale-lantern',
+        title: 'The Pale Lantern',
+        category: 'Horror',
+        mode: 'Co-op',
+        version: 'v1.2.1',
+        size: '7.8 GB',
+        url: 'https://gofile.io/d/lantern',
+        mirrorUrl: '',
+        cover: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=85',
+        screenshots: [
+          'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=85'
+        ],
+        hash: '7c4a8d09ca3762af61e59520943dc26494f8941b5c0e1f2d3a4b5c6d7e8f9012',
+        desc: 'Atmospheric suspense thriller designed for headphones and late-night co-op sessions with up to 3 friends.',
+        notes: 'Unzip and play. Set brightness using the in-game calibration slider.',
+        addedAt: 1765700000000
+      },
+      {
+        id: 'aether-command',
+        title: 'Aether Command',
+        category: 'Strategy',
+        mode: 'LAN',
+        version: 'v4.1.0',
+        size: '15.9 GB',
+        url: 'https://gofile.io/d/aether',
+        mirrorUrl: 'https://gofile.io/d/aether-m',
+        cover: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=900&q=85',
+        screenshots: [
+          'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?auto=format&fit=crop&w=1200&q=85'
+        ],
+        hash: '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae',
+        desc: 'Minimalist tactical strategy with snappy turn resolution, custom maps, and full LAN tournament support.',
+        notes: 'Extract with 7-Zip and run AetherCommand.exe.',
+        addedAt: 1765600000000
+      }
+    ];
+
+    let games = [];
+    let favorites = new Set();
+    let activeCategory = 'All';
+    let onlyFavorites = false;
+    let sortBy = 'newest';
+    let viewMode = 'bento';
+    let activeGameId = null;
+    let galleryIdx = 0;
+
+    /* ---------- Utilities ---------- */
+    function slugify(str) {
+      return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('game-' + Date.now());
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function parseSizeMB(s) {
+      const m = String(s || '').match(/([\d.]+)\s*(tb|gb|mb|kb)?/i);
+      if (!m) return 0;
+      const n = parseFloat(m[1]), u = (m[2] || 'gb').toLowerCase();
+      return u === 'tb' ? n * 1048576 : u === 'gb' ? n * 1024 : u === 'kb' ? n / 1024 : n;
+    }
+    function fmtDate(ts) {
+      return new Date(ts || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    function getHostName(url) {
+      try {
+        const host = new URL(url).hostname.replace(/^www\./i, '').toLowerCase();
+        const known = [
+          ['gofile.io', 'GoFile'],
+          ['mediafire.com', 'MediaFire'],
+          ['mega.nz', 'MEGA'],
+          ['pixeldrain.com', 'PixelDrain'],
+          ['drive.google.com', 'Google Drive'],
+          ['1fichier.com', '1Fichier'],
+          ['buzzheavier.com', 'Buzzheavier'],
+          ['krakenfiles.com', 'KrakenFiles'],
+          ['dropbox.com', 'Dropbox'],
+          ['qiwi.gg', 'Qiwi'],
+          ['datanodes.to', 'DataNodes'],
+          ['fuckingfast.co', 'FuckingFast'],
+          ['gofile', 'GoFile']
+        ];
+        for (const [match, name] of known) {
+          if (host.includes(match)) return name;
+        }
+        return host.split('.')[0].replace(/^\w/, c => c.toUpperCase()) || 'Direct Link';
+      } catch {
+        return 'Direct Link';
+      }
+    }
+    function getGameDownloads(game) {
+      if (!game) return [];
+      if (Array.isArray(game.downloads) && game.downloads.length) {
+        const cleaned = game.downloads
+          .filter(d => d && String(d.url || '').trim())
+          .map((d, idx) => {
+            const url = String(d.url).trim();
+            const host = getHostName(url);
+            const label = String(d.label || '').trim() || (game.downloads.length > 1 ? `File ${idx + 1} (${host})` : host);
+            return { label, url, host };
+          });
+        if (cleaned.length) return cleaned;
+      }
+      const list = [];
+      if (game.url && String(game.url).trim()) {
+        const url = String(game.url).trim();
+        const host = getHostName(url);
+        list.push({ label: host, url, host });
+      }
+      if (game.mirrorUrl && String(game.mirrorUrl).trim()) {
+        const url = String(game.mirrorUrl).trim();
+        const host = getHostName(url);
+        list.push({ label: `${host} Mirror`, url, host });
+      }
+      return list;
+    }
+    function copyText(text, successTitle, successSub) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successTitle, successSub, 'check');
+      } catch {
+        showToast('Copy failed', 'Please copy manually', 'warn');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ---------- Toast Stack ---------- */
+    function showToast(title, subtitle = '', icon = 'check') {
+      const stack = document.getElementById('toastStack');
+      const icons = {
+        check: `<svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
+        share: `<svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>`,
+        heart: `<svg class="w-4 h-4 text-rose-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
+        warn: `<svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`
+      };
+      const el = document.createElement('div');
+      el.className = 'toast-item pointer-events-auto relative overflow-hidden glass-strong rounded-2xl px-4 py-3 flex items-start gap-3 border';
+      el.style.borderColor = 'var(--border-strong)';
+      el.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-accent-soft flex items-center justify-center shrink-0 mt-0.5">${icons[icon] || icons.check}</div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-bold leading-snug">${esc(title)}</p>
+          ${subtitle ? `<p class="text-[11px] truncate mt-0.5" style="color: var(--text-muted);">${esc(subtitle)}</p>` : ''}
+        </div>
+        <div class="toast-bar absolute bottom-0 left-0 right-0 h-[2.5px]" style="background: var(--accent-grad);"></div>
+      `;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('leaving');
+        setTimeout(() => el.remove(), 280);
+      }, 3200);
+    }
+
+    /* ---------- Global Tactile Click Ripple ---------- */
+    document.addEventListener('pointerdown', e => {
+      const target = e.target.closest('button, .accent-btn, .game-card a[href^="http"], .view-toggle-btn');
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const ripple = document.createElement('span');
+      const isAccent = target.classList.contains('accent-btn') || target.classList.contains('accent-pill-active');
+      ripple.className = 'ripple-wave' + (isAccent ? '' : ' dark-ripple');
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      target.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+    });
+
+    /* ---------- Animated Download Launch Overlay ---------- */
+    let dlRafId = null;
+    let dlActiveUrl = '';
+    let dlAborted = false;
+    const DL_CIRCUMFERENCE = 2 * Math.PI * 50;
+
+    function spawnDownloadParticles() {
+      const box = document.getElementById('dlParticles');
+      box.innerHTML = '';
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement('span');
+        p.className = 'dl-particle';
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.25;
+        const dist = 70 + Math.random() * 75;
+        p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        p.style.animationDelay = `${Math.random() * 0.12}s`;
+        box.appendChild(p);
+      }
+    }
+
+    function cancelDownloadLaunch() {
+      dlAborted = true;
+      if (dlRafId) cancelAnimationFrame(dlRafId);
+      dlRafId = null;
+      document.getElementById('downloadModal').classList.remove('open');
+      showToast('Download cancelled', 'No redirect opened', 'warn');
+    }
+
+    function triggerDownloadLaunch(url, title, linkLabel = '') {
+      if (!url || url === '#') return;
+      dlAborted = false;
+      dlActiveUrl = url;
+      if (dlRafId) cancelAnimationFrame(dlRafId);
+
+      const hostName = getHostName(url);
+      const modal = document.getElementById('downloadModal');
+      const ringWrap = document.getElementById('dlRingWrap');
+      const ringFill = document.getElementById('dlRingFill');
+      const arrow = document.getElementById('dlArrowIcon');
+      const check = document.getElementById('dlCheckIcon');
+      const status = document.getElementById('dlStatusText');
+      const percent = document.getElementById('dlPercentText');
+      const cancelBtn = document.getElementById('dlCancelBtn');
+
+      document.getElementById('dlGameTitle').textContent = linkLabel ? `${title || 'Download'} • ${linkLabel}` : (title || 'Direct Download');
+      status.textContent = 'Preparing link...';
+      percent.textContent = '0%';
+      ringFill.style.strokeDashoffset = `${DL_CIRCUMFERENCE}`;
+      ringWrap.classList.remove('dl-complete-pulse');
+      arrow.classList.remove('hidden');
+      check.classList.add('hidden');
+      cancelBtn.classList.remove('hidden');
+
+      modal.classList.add('open');
+      spawnDownloadParticles();
+
+      const duration = 1400;
+      const start = performance.now();
+
+      function tick(now) {
+        if (dlAborted) return;
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const pct = Math.round(eased * 100);
+        ringFill.style.strokeDashoffset = `${DL_CIRCUMFERENCE * (1 - eased)}`;
+        percent.textContent = `${pct}%`;
+
+        if (progress < 0.35) status.textContent = 'Preparing link...';
+        else if (progress < 0.78) status.textContent = 'Verifying...';
+        else status.textContent = `Opening ${hostName}...`;
+
+        if (progress < 1) {
+          dlRafId = requestAnimationFrame(tick);
+        } else {
+          arrow.classList.add('hidden');
+          check.classList.remove('hidden');
+          cancelBtn.classList.add('hidden');
+          ringWrap.classList.add('dl-complete-pulse');
+          status.textContent = 'Ready!';
+          spawnDownloadParticles();
+
+          setTimeout(() => {
+            if (dlAborted) return;
+            window.open(dlActiveUrl, '_blank', 'noopener,noreferrer');
+            modal.classList.remove('open');
+            showToast(`Redirecting to ${hostName}`, linkLabel || title || 'Download opened in a new tab', 'check');
+          }, 360);
+        }
+      }
+      dlRafId = requestAnimationFrame(tick);
+    }
+
+    document.getElementById('dlCancelBtn').addEventListener('click', cancelDownloadLaunch);
+    document.getElementById('downloadModal').addEventListener('click', e => {
+      if (e.target.id === 'downloadModal') cancelDownloadLaunch();
+    });
+
+    // Intercept all download links across Cards and Details Modal
+    document.addEventListener('click', e => {
+      const link = e.target.closest('a[data-dl-link="1"]');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (!href || href === '#') return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const title = link.dataset.dlTitle || 'Direct Download';
+      const label = link.dataset.dlLabel || '';
+      triggerDownloadLaunch(href, title, label);
+    }, true);
+
+    /* ---------- Persistence & Cloud Sync ---------- */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        games = Array.isArray(parsed) && parsed.length ? parsed : [...SAMPLE_GAMES];
+      } catch {
+        games = [...SAMPLE_GAMES];
+      }
+      try {
+        const favs = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+        favorites = new Set(Array.isArray(favs) ? favs : []);
+      } catch {
+        favorites = new Set();
+      }
+      try {
+        const theme = JSON.parse(localStorage.getItem(THEME_KEY) || '{}');
+        applyTheme(theme.accent || 'periwinkle', theme.surface || 'dusk', false);
+      } catch {
+        applyTheme('periwinkle', 'dusk', false);
+      }
+    }
+
+    let cloudSaveTimer = null;
+    let localMutationVersion = 0;
+    let cloudSyncWarningShown = false;
+
+    function saveGames() {
+      localMutationVersion++;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+      } catch {
+        showToast('Local save unavailable', 'Browser storage may be full', 'warn');
+      }
+
+      if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(async () => {
+        cloudSaveTimer = null;
+        try {
+          const response = await fetch(FIREBASE_DB_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(games)
+          });
+          if (!response.ok) throw new Error(`Cloud sync failed (${response.status})`);
+          cloudSyncWarningShown = false;
+        } catch {
+          if (!cloudSyncWarningShown) {
+            cloudSyncWarningShown = true;
+            showToast('Cloud sync unavailable', 'Your changes are still saved in this browser', 'warn');
+          }
+        }
+      }, 650);
+    }
+
+    async function syncGamesFromCloud() {
+      const versionAtRequest = localMutationVersion;
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(FIREBASE_DB_URL, {
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (versionAtRequest !== localMutationVersion) return;
+
+        if (Array.isArray(data) && data.length) {
+          games = data;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(games)); } catch {}
+          renderGames();
+          if (document.getElementById('adminModal').classList.contains('open')) renderAdminList();
+          if (location.hash.startsWith('#game=') && !activeGameId) {
+            let targetId = '';
+            try { targetId = decodeURIComponent(location.hash.slice(6)); } catch {}
+            const found = games.find(g => g.id === targetId);
+            if (found) openDetail(found.id);
+          }
+        }
+      } catch {}
+    }
+
+    function saveFavs() {
+      try { localStorage.setItem(FAV_KEY, JSON.stringify([...favorites])); } catch {}
+      document.getElementById('favCount').textContent = favorites.size;
+    }
+
+    function applyTheme(accent, surface, notify = true) {
+      document.documentElement.setAttribute('data-accent', accent);
+      document.documentElement.setAttribute('data-surface', surface);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', surface === 'dusk' ? '#080d19' : '#f2f5fb');
+
+      document.querySelectorAll('.surface-btn').forEach(btn => {
+        btn.classList.toggle('accent-pill-active', btn.dataset.surfacePick === surface);
+      });
+      document.querySelectorAll('.accent-swatch span:first-child').forEach(dot => {
+        const active = dot.parentElement.dataset.accentPick === accent;
+        dot.style.boxShadow = active ? '0 0 0 2px var(--bg-elevated), 0 0 0 4px var(--accent)' : 'none';
+      });
+      try { localStorage.setItem(THEME_KEY, JSON.stringify({ accent, surface })); } catch {}
+      if (notify) showToast('Theme updated', `${surface === 'dusk' ? 'Soft Dusk' : 'Warm Pearl'} • ${accent}`, 'check');
+    }
+
+    /* ---------- Share Direct Link ---------- */
+    function shareGameLink(game) {
+      const url = window.location.href.split('#')[0] + '#game=' + encodeURIComponent(game.id);
+      copyText(url, 'Direct link copied!', `Opens straight to ${game.title}`);
+    }
+
+    /* ---------- Categories + Animated Indicator ---------- */
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      const existingIndicator = document.getElementById('catIndicator');
+      bar.innerHTML = '';
+      bar.appendChild(existingIndicator);
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.dataset.cat = cat;
+        btn.textContent = cat;
+        btn.className = 'relative z-10 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-200';
+        btn.style.color = cat === activeCategory ? '#fff' : 'var(--text-secondary)';
+        bar.appendChild(btn);
+      });
+      requestAnimationFrame(positionCatIndicator);
+    }
+
+    function positionCatIndicator() {
+      const bar = document.getElementById('categoryBar');
+      const indicator = document.getElementById('catIndicator');
+      const activeBtn = bar.querySelector(`button[data-cat="${activeCategory}"]`);
+      if (!activeBtn) return;
+      indicator.style.width = `${activeBtn.offsetWidth}px`;
+      indicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+      bar.querySelectorAll('button[data-cat]').forEach(b => {
+        b.style.color = b === activeBtn ? '#fff' : 'var(--text-secondary)';
+      });
+    }
+
+    /* ---------- Filtered List & Render Cards ---------- */
+    function getFiltered() {
+      const list = games.filter(g => {
+        if (activeCategory !== 'All' && g.category !== activeCategory) return false;
+        if (onlyFavorites && !favorites.has(g.id)) return false;
+        return true;
+      });
+      if (sortBy === 'name') list.sort((a, b) => a.title.localeCompare(b.title));
+      else if (sortBy === 'size') list.sort((a, b) => parseSizeMB(b.size) - parseSizeMB(a.size));
+      else list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+      return list;
+    }
+
+    function renderGames() {
+      const list = getFiltered();
+      const container = document.getElementById('gamesContainer');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('resultsLabel').textContent = `Showing ${list.length} ${list.length === 1 ? 'game' : 'games'}${onlyFavorites ? ' in Favorites' : ''}`;
+      document.getElementById('favCount').textContent = favorites.size;
+
+      if (!list.length) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = list.map((g, i) => {
+        const isWide = viewMode === 'bento' && (i === 0 || i === 5);
+        const spanClass = isWide ? 'sm:col-span-2 lg:col-span-2' : '';
+        const aspectClass = isWide ? 'aspect-[4/5] sm:aspect-[16/9]' : 'aspect-[4/5]';
+        const isFav = favorites.has(g.id);
+        const shotCount = Array.isArray(g.screenshots) && g.screenshots.length ? g.screenshots.length : (g.cover ? 1 : 0);
+        const dls = getGameDownloads(g);
+        const dlButtonsHtml = dls.slice(0, 2).map((d, idx) => `
+          <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-stop="1" data-dl-link="1" data-dl-title="${esc(g.title)}" data-dl-label="${esc(d.label)}" class="${idx === 0 ? 'accent-btn' : 'bg-white/92 hover:bg-white text-slate-900 shadow-md'} inline-flex items-center gap-1 px-3 py-2 rounded-2xl text-[11px] font-semibold max-w-[140px]">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span class="truncate">${esc(d.label)}</span>
+          </a>
+        `).join('') + (dls.length > 2 ? `<span class="px-2 py-1.5 rounded-xl bg-black/60 text-white text-[10px] font-semibold">+${dls.length - 2}</span>` : '');
+
+        return `
+          <article data-id="${esc(g.id)}" class="game-card card-enter rounded-[25px] overflow-hidden flex flex-col cursor-pointer ${spanClass}" style="animation-delay:${i < 8 ? i * 24 : 0}ms;">
+            <div class="card-sheen"></div>
+            <div class="relative ${aspectClass} w-full overflow-hidden">
+              <img src="${esc(g.cover || (g.screenshots?.[0] || ''))}" alt="${esc(g.title)}" loading="lazy" decoding="async" class="card-cover w-full h-full object-cover" onerror="this.style.opacity='0'">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none"></div>
+
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10 pointer-events-none">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold border border-white/20" style="background: var(--chip-bg); color: var(--chip-text);">${esc(g.category)}</span>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border border-white/20" style="background: var(--chip-bg); color: var(--chip-text);">${esc(g.size)}</span>
+              </div>
+
+              <div class="card-actions-overlay absolute bottom-3 left-3 right-3 z-10 flex items-end justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
+                  ${dlButtonsHtml}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button data-share-id="${esc(g.id)}" data-stop="1" class="p-2 rounded-2xl bg-white/90 hover:bg-white text-slate-800 shadow-md transition hover:scale-105" title="Share Direct Link">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                  </button>
+                  <button data-fav-id="${esc(g.id)}" data-stop="1" class="p-2 rounded-2xl bg-white/90 hover:bg-white shadow-md transition hover:scale-105 ${isFav ? 'text-rose-500' : 'text-slate-700'}" title="Favorite">
+                    <svg class="w-3.5 h-3.5" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between gap-2 relative z-10">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-display font-bold text-[15px] leading-snug line-clamp-1">${esc(g.title)}</h3>
+                  <span class="font-mono text-[10px] font-medium px-2 py-0.5 rounded-lg bg-accent-soft text-accent shrink-0">${esc(g.version)}</span>
+                </div>
+                ${isWide ? `<p class="hidden sm:block text-xs mt-1.5 line-clamp-2 leading-relaxed" style="color: var(--text-secondary);">${esc(g.desc || g.notes || '')}</p>` : ''}
+              </div>
+              <div class="flex items-center justify-between text-[11px]" style="color: var(--text-muted);">
+                <span class="inline-flex items-center gap-1.5">
+                  <span>${esc(g.mode || 'Solo')}</span>
+                  ${dls.length > 1 ? `<span class="px-1.5 py-0.5 rounded-md bg-accent-soft text-accent font-semibold text-[10px]">${dls.length} links</span>` : ''}
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/></svg>
+                  ${shotCount} ${shotCount === 1 ? 'shot' : 'shots'}
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* Delegated rAF-Throttled 3D Tilt (Desktop Fine Pointer Only) */
+    const canHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (canHoverFine) {
+      const containerEl = document.getElementById('gamesContainer');
+      let tiltCard = null;
+      let tiltRect = null;
+      let tiltRaf = 0;
+      let lastX = 0;
+      let lastY = 0;
+
+      containerEl.addEventListener('pointerover', e => {
+        const card = e.target.closest('.game-card');
+        if (card && card !== tiltCard) {
+          if (tiltCard) tiltCard.style.transform = '';
+          tiltCard = card;
+          tiltRect = card.getBoundingClientRect();
+        }
+      });
+      containerEl.addEventListener('pointermove', e => {
+        if (!tiltCard || !tiltRect) return;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (tiltRaf) return;
+        tiltRaf = requestAnimationFrame(() => {
+          tiltRaf = 0;
+          if (!tiltCard || !tiltRect) return;
+          const px = Math.max(0, Math.min(1, (lastX - tiltRect.left) / tiltRect.width));
+          const py = Math.max(0, Math.min(1, (lastY - tiltRect.top) / tiltRect.height));
+          const rx = (0.5 - py) * 4.5;
+          const ry = (px - 0.5) * 4.5;
+          tiltCard.style.setProperty('--mx', `${px * 100}%`);
+          tiltCard.style.setProperty('--my', `${py * 100}%`);
+          tiltCard.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+        });
+      }, { passive: true });
+      containerEl.addEventListener('pointerout', e => {
+        if (!tiltCard) return;
+        if (!e.relatedTarget || !tiltCard.contains(e.relatedTarget)) {
+          tiltCard.style.transform = '';
+          tiltCard = null;
+          tiltRect = null;
+        }
+      });
+    }
+
+    /* ---------- Details Modal + Screenshot Gallery ---------- */
+    function getShots(g) {
+      const list = Array.isArray(g.screenshots) ? g.screenshots.filter(Boolean) : [];
+      if (!list.length && g.cover) list.push(g.cover);
+      return list;
+    }
+
+    let gallerySwapTimer = null;
+    function updateGalleryView() {
+      const g = games.find(x => x.id === activeGameId);
+      if (!g) return;
+      const shots = getShots(g);
+      if (!shots.length) return;
+      galleryIdx = ((galleryIdx % shots.length) + shots.length) % shots.length;
+      const mainImg = document.getElementById('galleryMainImg');
+      mainImg.style.opacity = '0.35';
+      if (gallerySwapTimer) clearTimeout(gallerySwapTimer);
+      const nextImage = shots[galleryIdx];
+      gallerySwapTimer = setTimeout(() => {
+        mainImg.src = nextImage;
+        mainImg.style.opacity = '1';
+        gallerySwapTimer = null;
+      }, 70);
+      document.getElementById('galleryCounter').textContent = `${galleryIdx + 1} / ${shots.length}`;
+
+      const thumbs = document.getElementById('galleryThumbs');
+      thumbs.innerHTML = shots.map((src, i) => `
+        <button data-shot="${i}" class="shrink-0 w-20 h-12 rounded-xl overflow-hidden border-2 transition ${i === galleryIdx ? 'scale-[1.03]' : 'opacity-60 hover:opacity-100'}" style="border-color: ${i === galleryIdx ? 'var(--accent)' : 'transparent'};">
+          <img src="${esc(src)}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover">
+        </button>
+      `).join('');
+
+      const lb = document.getElementById('lightboxModal');
+      if (lb.classList.contains('open')) {
+        document.getElementById('lbImg').src = shots[galleryIdx];
+        document.getElementById('lbCounter').textContent = `${galleryIdx + 1} / ${shots.length}`;
+      }
+    }
+
+    function openDetail(id) {
+      const g = games.find(x => x.id === id);
+      if (!g) return;
+      activeGameId = id;
+      galleryIdx = 0;
+
+      document.getElementById('dTitle').textContent = g.title;
+      document.getElementById('dCategory').textContent = g.category;
+      document.getElementById('dMode').textContent = g.mode || 'Solo';
+      document.getElementById('dVersion').textContent = g.version;
+      document.getElementById('dSize').textContent = g.size;
+      document.getElementById('dDate').textContent = fmtDate(g.addedAt);
+      document.getElementById('dDesc').textContent = g.desc || 'Clean, ad-free direct download curated for friends.';
+      document.getElementById('dNotes').textContent = g.notes || 'Extract archive and run the main executable.';
+
+      const dls = getGameDownloads(g);
+      const dlWrap = document.getElementById('dDownloadsWrap');
+      dlWrap.innerHTML = dls.map((d, idx) => `
+        <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-dl-link="1" data-dl-title="${esc(g.title)}" data-dl-label="${esc(d.label)}" class="${idx === 0 ? 'accent-btn' : 'border hover:scale-[1.01]'} w-full inline-flex items-center justify-between gap-2 px-4 py-3 rounded-2xl text-sm font-semibold transition" ${idx > 0 ? 'style="background: var(--input-bg); border-color: var(--border-glow); color: var(--text-primary);"' : ''}>
+          <span class="inline-flex items-center gap-2 min-w-0">
+            <svg class="w-4 h-4 shrink-0 ${idx > 0 ? 'text-accent' : ''}" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span class="truncate">${esc(d.label)}</span>
+          </span>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-lg shrink-0 ${idx === 0 ? 'bg-white/20 text-white' : 'bg-accent-soft text-accent'}">${esc(d.host)}</span>
+        </a>
+      `).join('');
+
+      const hw = document.getElementById('dHashWrap');
+      if (g.hash) {
+        document.getElementById('dHash').textContent = g.hash;
+        hw.classList.remove('hidden');
+      } else {
+        hw.classList.add('hidden');
+      }
+
+      updateDetailFavIcon();
+      applyAdminVisibility();
+      document.getElementById('dDeleteConfirm').classList.add('hidden');
+
+      updateGalleryView();
+      document.getElementById('detailModal').classList.add('open');
+      try {
+        history.replaceState(null, '', '#game=' + encodeURIComponent(g.id));
+      } catch {}
+    }
+
+    function updateDetailFavIcon() {
+      const isFav = favorites.has(activeGameId);
+      const icon = document.getElementById('dFavIcon');
+      icon.setAttribute('fill', isFav ? '#f43f5e' : 'none');
+      icon.style.color = isFav ? '#f43f5e' : 'var(--text-primary)';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (id === 'detailModal') {
+        activeGameId = null;
+        if (location.hash.startsWith('#game=')) {
+          try {
+            history.replaceState(null, '', location.href.split('#')[0]);
+          } catch {}
+        }
+      }
+      if (id === 'adminModal') disarmResetBtn();
+    }
+
+    /* ---------- Lightbox ---------- */
+    function openLightbox() {
+      const g = games.find(x => x.id === activeGameId);
+      if (!g) return;
+      const shots = getShots(g);
+      if (!shots.length) return;
+      document.getElementById('lbImg').src = shots[galleryIdx];
+      document.getElementById('lbCounter').textContent = `${galleryIdx + 1} / ${shots.length}`;
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    /* ---------- Spotlight Search ---------- */
+    function openSpotlight() {
+      document.getElementById('spotlightModal').classList.add('open');
+      const inp = document.getElementById('spotlightInput');
+      inp.value = '';
+      renderSpotlightResults('');
+      setTimeout(() => inp.focus(), 60);
+    }
+
+    function renderSpotlightResults(q) {
+      const box = document.getElementById('spotlightResults');
+      const query = q.trim().toLowerCase();
+      const hits = games.filter(g => !query || `${g.title} ${g.category} ${g.mode} ${g.version}`.toLowerCase().includes(query)).slice(0, 8);
+      if (!hits.length) {
+        box.innerHTML = `<p class="text-center text-xs py-8" style="color: var(--text-muted);">No games match "${esc(q)}"</p>`;
+        return;
+      }
+      box.innerHTML = hits.map(g => `
+        <button data-spot-id="${esc(g.id)}" class="w-full flex items-center gap-3 p-2.5 rounded-2xl hover:bg-white/5 transition text-left">
+          <img src="${esc(g.cover || '')}" alt="" loading="lazy" decoding="async" class="w-11 h-11 rounded-xl object-cover shrink-0 bg-black/5">
+          <div class="min-w-0 flex-1">
+            <p class="font-display font-bold text-sm truncate">${esc(g.title)}</p>
+            <p class="text-[11px]" style="color: var(--text-muted);">${esc(g.category)} • ${esc(g.mode || 'Solo')} • ${esc(g.size)}</p>
+          </div>
+          <span class="font-mono text-[10px] px-2 py-0.5 rounded-lg bg-accent-soft text-accent">${esc(g.version)}</span>
+        </button>
+      `).join('');
+    }
+
+    /* ---------- Add / Edit Form Helpers ---------- */
+    function parseShotsInput(raw) {
+      return String(raw || '').split(/\n+/).flatMap(line => line.trim().startsWith('data:image/') ? [line.trim()] : line.split(',')).map(s => s.trim()).filter(Boolean);
+    }
+
+    function compressImageFile(file, maxWidth = 1100, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('Please select an image file'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateFormPreviews() {
+      const cover = document.getElementById('fCover').value.trim();
+      const img = document.getElementById('fCoverPreview');
+      const empty = document.getElementById('fCoverEmpty');
+      if (cover) {
+        img.src = cover; img.classList.remove('hidden'); empty.classList.add('hidden');
+      } else {
+        img.classList.add('hidden'); empty.classList.remove('hidden');
+      }
+      const shots = parseShotsInput(document.getElementById('fScreenshots').value);
+      document.getElementById('fShotsPreview').innerHTML = shots.slice(0, 6).map(u => `
+        <img src="${esc(u)}" class="w-16 h-10 rounded-lg object-cover border shrink-0" style="border-color: var(--border-hairline);">
+      `).join('');
+    }
+
+    function createDownloadRow(label = '', url = '', idx = 0) {
+      const row = document.createElement('div');
+      row.className = 'dl-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center';
+      const isFirst = idx === 0;
+      const titlePlaceholder = isFirst ? 'Button 1 title (e.g. Part 1 - GoFile)' : (idx === 1 ? 'Button 2 title (e.g. Part 2 / MediaFire)' : `Button ${idx + 1} title`);
+      const urlPlaceholder = isFirst ? 'https://gofile.io/d/... or any download URL *' : 'Optional 2nd file or alternate website URL';
+      row.innerHTML = `
+        <div class="sm:col-span-5">
+          <input type="text" data-dl-field="label" value="${esc(label)}" placeholder="${titlePlaceholder}" class="w-full px-3 py-2 rounded-xl border text-xs font-medium focus:outline-none" style="background: var(--bg-elevated); border-color: var(--border-hairline);">
+        </div>
+        <div class="${isFirst ? 'sm:col-span-7' : 'sm:col-span-6'}">
+          <input type="url" data-dl-field="url" value="${esc(url)}" ${isFirst ? 'required' : ''} placeholder="${urlPlaceholder}" class="w-full px-3 py-2 rounded-xl border text-xs focus:outline-none" style="background: var(--bg-elevated); border-color: var(--border-hairline);">
+        </div>
+        ${isFirst ? '' : `
+          <div class="sm:col-span-1 flex justify-end">
+            <button type="button" data-remove-dl="1" class="p-2 rounded-xl text-rose-500 border border-rose-500/20 bg-rose-500/5 hover:bg-rose-500/15 transition" title="Remove link">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        `}
+      `;
+      return row;
+    }
+
+    function renderDownloadRows(downloads = []) {
+      const list = document.getElementById('downloadLinksList');
+      list.innerHTML = '';
+      const rows = downloads.length ? [...downloads] : [];
+      while (rows.length < 2) rows.push({ label: '', url: '' });
+      rows.forEach((d, idx) => list.appendChild(createDownloadRow(d.label || '', d.url || '', idx)));
+    }
+
+    function openForm(game = null) {
+      document.getElementById('formTitle').textContent = game ? 'Edit Game' : 'Add New Game';
+      document.getElementById('fId').value = game?.id || '';
+      document.getElementById('fTitle').value = game?.title || '';
+      document.getElementById('fCategory').value = game?.category || 'Action';
+      document.getElementById('fMode').value = game?.mode || 'Solo';
+      document.getElementById('fVersion').value = game?.version || '';
+      document.getElementById('fSize').value = game?.size || '';
+      renderDownloadRows(game ? getGameDownloads(game) : []);
+      document.getElementById('fCover').value = game?.cover || '';
+      document.getElementById('fScreenshots').value = (game?.screenshots || []).join('\n');
+      document.getElementById('fHash').value = game?.hash || '';
+      document.getElementById('fDesc').value = game?.desc || '';
+      document.getElementById('fNotes').value = game?.notes || '';
+      updateFormPreviews();
+      document.getElementById('formModal').classList.add('open');
+    }
+
+    /* ---------- Event Listeners ---------- */
+    let scrollRaf = 0;
+    const scrollProgressEl = document.getElementById('scrollProgress');
+    window.addEventListener('scroll', () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        const h = document.documentElement;
+        const ratio = Math.min(1, Math.max(0, window.scrollY / Math.max(1, h.scrollHeight - h.clientHeight)));
+        scrollProgressEl.style.transform = `scaleX(${ratio})`;
+      });
+    }, { passive: true });
+
+    window.addEventListener('resize', positionCatIndicator);
+
+    document.getElementById('categoryBar').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-cat]');
+      if (!btn) return;
+      activeCategory = btn.dataset.cat;
+      positionCatIndicator();
+      renderGames();
+    });
+
+    document.getElementById('favFilterBtn').addEventListener('click', () => {
+      onlyFavorites = !onlyFavorites;
+      document.getElementById('favFilterBtn').classList.toggle('accent-pill-active', onlyFavorites);
+      renderGames();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      sortBy = e.target.value;
+      renderGames();
+    });
+
+    document.getElementById('viewBentoBtn').addEventListener('click', () => {
+      viewMode = 'bento';
+      document.getElementById('viewBentoBtn').classList.add('accent-pill-active');
+      document.getElementById('viewGridBtn').classList.remove('accent-pill-active');
+      renderGames();
+    });
+    document.getElementById('viewGridBtn').addEventListener('click', () => {
+      viewMode = 'grid';
+      document.getElementById('viewGridBtn').classList.add('accent-pill-active');
+      document.getElementById('viewBentoBtn').classList.remove('accent-pill-active');
+      renderGames();
+    });
+
+    document.getElementById('emptyClearBtn').addEventListener('click', () => {
+      activeCategory = 'All'; onlyFavorites = false;
+      document.getElementById('favFilterBtn').classList.remove('accent-pill-active');
+      positionCatIndicator(); renderGames();
+    });
+
+    document.getElementById('gamesContainer').addEventListener('click', e => {
+      const favBtn = e.target.closest('[data-fav-id]');
+      if (favBtn) {
+        const id = favBtn.dataset.favId;
+        const nowFav = !favorites.has(id);
+        if (nowFav) { favorites.add(id); showToast('Saved to Favorites', '', 'heart'); }
+        else { favorites.delete(id); showToast('Removed from Favorites', '', 'heart'); }
+        saveFavs();
+        if (onlyFavorites) {
+          renderGames();
+        } else {
+          favBtn.classList.toggle('text-rose-500', nowFav);
+          favBtn.classList.toggle('text-slate-700', !nowFav);
+          favBtn.querySelector('svg')?.setAttribute('fill', nowFav ? 'currentColor' : 'none');
+        }
+        return;
+      }
+      const shareBtn = e.target.closest('[data-share-id]');
+      if (shareBtn) {
+        const g = games.find(x => x.id === shareBtn.dataset.shareId);
+        if (g) shareGameLink(g); return;
+      }
+      if (e.target.closest('[data-stop]')) return;
+      const card = e.target.closest('article[data-id]');
+      if (card) openDetail(card.dataset.id);
+    });
+
+    // Details & Gallery events
+    document.getElementById('closeDetailBtn').addEventListener('click', () => closeModal('detailModal'));
+    document.getElementById('detailModal').addEventListener('click', e => { if (e.target.id === 'detailModal') closeModal('detailModal'); });
+    document.getElementById('galleryPrevBtn').addEventListener('click', e => { e.stopPropagation(); galleryIdx--; updateGalleryView(); });
+    document.getElementById('galleryNextBtn').addEventListener('click', e => { e.stopPropagation(); galleryIdx++; updateGalleryView(); });
+    document.getElementById('galleryStage').addEventListener('click', openLightbox);
+    document.getElementById('galleryThumbs').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-shot]');
+      if (btn) { galleryIdx = Number(btn.dataset.shot); updateGalleryView(); }
+    });
+    document.getElementById('dShareBtn').addEventListener('click', () => {
+      const g = games.find(x => x.id === activeGameId); if (g) shareGameLink(g);
+    });
+    document.getElementById('dFavBtn').addEventListener('click', () => {
+      if (!activeGameId) return;
+      if (favorites.has(activeGameId)) favorites.delete(activeGameId);
+      else { favorites.add(activeGameId); showToast('Saved to Favorites', '', 'heart'); }
+      saveFavs(); updateDetailFavIcon(); renderGames();
+    });
+    document.getElementById('dCopyHashBtn').addEventListener('click', () => {
+      const g = games.find(x => x.id === activeGameId);
+      if (g?.hash) copyText(g.hash, 'SHA-256 copied', 'Ready to verify archive');
+    });
+    document.getElementById('dEditBtn').addEventListener('click', () => {
+      const g = games.find(x => x.id === activeGameId);
+      closeModal('detailModal');
+      if (g) openForm(g);
+    });
+    document.getElementById('dDeleteBtn').addEventListener('click', () => {
+      document.getElementById('dDeleteBtn').classList.add('hidden');
+      document.getElementById('dDeleteConfirm').classList.remove('hidden');
+    });
+    document.getElementById('dConfirmNo').addEventListener('click', () => {
+      document.getElementById('dDeleteConfirm').classList.add('hidden');
+      document.getElementById('dDeleteBtn').classList.remove('hidden');
+    });
+    document.getElementById('dConfirmYes').addEventListener('click', () => {
+      games = games.filter(g => g.id !== activeGameId);
+      favorites.delete(activeGameId);
+      saveGames(); saveFavs(); closeModal('detailModal'); renderGames();
+      showToast('Game deleted', 'Removed from your vault', 'warn');
+    });
+
+    // Lightbox events
+    document.getElementById('lbCloseBtn').addEventListener('click', () => closeModal('lightboxModal'));
+    document.getElementById('lightboxModal').addEventListener('click', e => { if (e.target.id === 'lightboxModal') closeModal('lightboxModal'); });
+    document.getElementById('lbPrevBtn').addEventListener('click', e => { e.stopPropagation(); galleryIdx--; updateGalleryView(); });
+    document.getElementById('lbNextBtn').addEventListener('click', e => { e.stopPropagation(); galleryIdx++; updateGalleryView(); });
+
+    // Spotlight Search
+    document.getElementById('spotlightTrigger')?.addEventListener('click', openSpotlight);
+    document.getElementById('mobileSearchBtn')?.addEventListener('click', openSpotlight);
+    document.getElementById('spotlightModal').addEventListener('click', e => { if (e.target.id === 'spotlightModal') closeModal('spotlightModal'); });
+    document.getElementById('spotlightInput').addEventListener('input', e => renderSpotlightResults(e.target.value));
+    document.getElementById('spotlightResults').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-spot-id]');
+      if (btn) { closeModal('spotlightModal'); openDetail(btn.dataset.spotId); }
+    });
+
+    // Theme Switcher
+    const themeMenu = document.getElementById('themeMenu');
+    document.getElementById('themeBtn').addEventListener('click', e => {
+      e.stopPropagation(); themeMenu.classList.toggle('hidden');
+    });
+    themeMenu.addEventListener('click', e => {
+      const a = e.target.closest('[data-accent-pick]');
+      const s = e.target.closest('[data-surface-pick]');
+      if (a) applyTheme(a.dataset.accentPick, document.documentElement.getAttribute('data-surface'));
+      if (s) applyTheme(document.documentElement.getAttribute('data-accent'), s.dataset.surfacePick);
+    });
+    document.addEventListener('click', e => {
+      if (!document.getElementById('themeWrapper').contains(e.target)) themeMenu.classList.add('hidden');
+    });
+
+    // Vault-only library tools: export, import, and two-step restore samples
+    function disarmResetBtn() {
+      resetArmed = false;
+      clearTimeout(resetArmTimer);
+      const btn = document.getElementById('resetBtn');
+      const title = document.getElementById('resetBtnTitle');
+      const sub = document.getElementById('resetBtnSub');
+      if (btn && title && sub) {
+        btn.style.borderColor = 'var(--border-strong)';
+        btn.style.color = 'var(--text-muted)';
+        title.textContent = 'Restore Sample Games';
+        sub.textContent = 'Replace the current list with default samples';
+      }
+    }
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(games, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'gamevault-library.json'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Library exported', 'gamevault-library.json downloaded', 'check');
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      document.getElementById('importInput').click();
+    });
+
+    document.getElementById('importInput').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          const validGames = parsed.filter(game =>
+            game && typeof game === 'object' &&
+            typeof game.id === 'string' && game.id.trim() &&
+            typeof game.title === 'string' && game.title.trim()
+          );
+          if (!validGames.length && parsed.length) throw new Error();
+          games = validGames;
+          saveGames();
+          renderGames();
+          renderAdminList();
+          showToast('Library imported', `${games.length} games loaded`, 'check');
+        } catch {
+          showToast('Import failed', 'Invalid JSON file format', 'warn');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        const btn = document.getElementById('resetBtn');
+        btn.style.borderColor = 'rgba(244, 63, 94, 0.55)';
+        btn.style.color = '#f43f5e';
+        document.getElementById('resetBtnTitle').textContent = 'Click again to confirm reset';
+        document.getElementById('resetBtnSub').textContent = 'This replaces all games in your cloud library';
+        clearTimeout(resetArmTimer);
+        resetArmTimer = setTimeout(disarmResetBtn, 4500);
+        return;
+      }
+      disarmResetBtn();
+      games = [...SAMPLE_GAMES];
+      saveGames();
+      renderGames();
+      renderAdminList();
+      showToast('Samples restored', `${SAMPLE_GAMES.length} curated games loaded`, 'check');
+    });
+
+    // Add / Edit Form
+    document.getElementById('addGameBtn').addEventListener('click', () => openForm());
+    document.getElementById('closeFormBtn').addEventListener('click', () => closeModal('formModal'));
+    document.getElementById('cancelFormBtn').addEventListener('click', () => closeModal('formModal'));
+    document.getElementById('formModal').addEventListener('click', e => { if (e.target.id === 'formModal') closeModal('formModal'); });
+    document.getElementById('addDownloadRowBtn').addEventListener('click', () => {
+      const list = document.getElementById('downloadLinksList');
+      list.appendChild(createDownloadRow('', '', list.children.length));
+    });
+    document.getElementById('downloadLinksList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-remove-dl]');
+      if (!btn) return;
+      const list = document.getElementById('downloadLinksList');
+      if (list.children.length > 1) btn.closest('.dl-row')?.remove();
+    });
+    document.getElementById('fCover').addEventListener('input', updateFormPreviews);
+    document.getElementById('fScreenshots').addEventListener('input', updateFormPreviews);
+
+    document.getElementById('fCoverFile').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 900, 0.8);
+        document.getElementById('fCover').value = dataUrl;
+        updateFormPreviews();
+        showToast('Cover uploaded', file.name, 'check');
+      } catch {
+        showToast('Upload failed', 'Could not read image file', 'warn');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('fScreenshotsFile').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      try {
+        const urls = await Promise.all(files.map(f => compressImageFile(f, 1280, 0.76)));
+        const ta = document.getElementById('fScreenshots');
+        const existing = ta.value.trim();
+        ta.value = existing ? `${existing}\n${urls.join('\n')}` : urls.join('\n');
+        updateFormPreviews();
+        showToast(`${urls.length} screenshot${urls.length === 1 ? '' : 's'} added`, 'Compressed for fast loading', 'check');
+      } catch {
+        showToast('Upload failed', 'Could not read one or more images', 'warn');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('gameForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const idVal = document.getElementById('fId').value;
+      const existing = idVal ? games.find(g => g.id === idVal) : null;
+      const title = document.getElementById('fTitle').value.trim();
+
+      const rawDownloads = Array.from(document.querySelectorAll('#downloadLinksList .dl-row'))
+        .map(row => ({
+          label: row.querySelector('[data-dl-field="label"]').value.trim(),
+          url: row.querySelector('[data-dl-field="url"]').value.trim()
+        }))
+        .filter(d => d.url);
+
+      if (!rawDownloads.length) {
+        showToast('Download URL required', 'Add at least one valid link', 'warn');
+        return;
+      }
+
+      const downloads = rawDownloads.map((d, idx) => ({
+        label: d.label || (rawDownloads.length > 1 ? `File ${idx + 1} (${getHostName(d.url)})` : getHostName(d.url)),
+        url: d.url
+      }));
+
+      const entry = {
+        id: idVal || slugify(title) + '-' + Date.now().toString(36).slice(-3),
+        title,
+        category: document.getElementById('fCategory').value,
+        mode: document.getElementById('fMode').value,
+        version: document.getElementById('fVersion').value.trim(),
+        size: document.getElementById('fSize').value.trim(),
+        url: downloads[0].url,
+        mirrorUrl: downloads[1]?.url || '',
+        downloads,
+        cover: document.getElementById('fCover').value.trim(),
+        screenshots: parseShotsInput(document.getElementById('fScreenshots').value),
+        hash: document.getElementById('fHash').value.trim(),
+        desc: document.getElementById('fDesc').value.trim(),
+        notes: document.getElementById('fNotes').value.trim(),
+        addedAt: existing ? existing.addedAt : Date.now()
+      };
+      if (existing) {
+        const idx = games.findIndex(g => g.id === existing.id);
+        games[idx] = entry;
+        showToast('Game updated', entry.title, 'check');
+      } else {
+        games.unshift(entry);
+        showToast('Game added!', entry.title, 'check');
+      }
+      saveGames();
+      closeModal('formModal');
+      renderGames();
+      if (document.getElementById('adminModal').classList.contains('open')) renderAdminList();
+    });
+
+    // Global Keyboard Shortcuts
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        if (isAdmin) openAdminPanel();
+        else openSafeModal();
+        return;
+      }
+      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) {
+        e.preventDefault(); openSpotlight(); return;
+      }
+      if (e.key === 'Escape') {
+        if (document.getElementById('downloadModal').classList.contains('open')) cancelDownloadLaunch();
+        else if (document.getElementById('safeModal').classList.contains('open')) closeModal('safeModal');
+        else if (document.getElementById('adminModal').classList.contains('open')) closeModal('adminModal');
+        else if (document.getElementById('lightboxModal').classList.contains('open')) closeModal('lightboxModal');
+        else if (document.getElementById('spotlightModal').classList.contains('open')) closeModal('spotlightModal');
+        else if (document.getElementById('formModal').classList.contains('open')) closeModal('formModal');
+        else if (document.getElementById('detailModal').classList.contains('open')) closeModal('detailModal');
+        return;
+      }
+      if ((document.getElementById('detailModal').classList.contains('open') || document.getElementById('lightboxModal').classList.contains('open')) && !typing) {
+        if (e.key === 'ArrowLeft') { galleryIdx--; updateGalleryView(); }
+        if (e.key === 'ArrowRight') { galleryIdx++; updateGalleryView(); }
+      }
+    });
+
+    /* ---------- Secret Safe Unlock (Triple-Click Logo / Ctrl+Shift+A) ---------- */
+    function openSafeModal() {
+      const modal = document.getElementById('safeModal');
+      const panel = document.getElementById('safePanel');
+      const inp = document.getElementById('safePinInput');
+      panel.classList.remove('safe-shake', 'safe-unlocked');
+      inp.value = '';
+      modal.classList.add('open');
+      setTimeout(() => inp.focus(), 60);
+    }
+
+    function applyAdminVisibility() {
+      document.getElementById('adminPanelBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('addGameBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('dEditBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('dDeleteBtn').classList.toggle('hidden', !isAdmin);
+    }
+
+    function renderAdminList() {
+      document.getElementById('adminTotalGames').textContent = games.length;
+      const list = document.getElementById('adminGamesList');
+      list.innerHTML = games.map(g => {
+        const linkCount = getGameDownloads(g).length;
+        return `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl border" style="background: var(--input-bg); border-color: var(--border-hairline);">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${esc(g.cover || '')}" alt="" class="w-10 h-10 rounded-xl object-cover shrink-0 bg-black/5">
+            <div class="min-w-0">
+              <div class="font-display font-bold text-sm truncate">${esc(g.title)}</div>
+              <div class="text-[11px]" style="color: var(--text-muted);">${esc(g.category)} • ${esc(g.version)} • ${esc(g.size)} • ${linkCount} ${linkCount === 1 ? 'link' : 'links'}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-admin-edit="${esc(g.id)}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition hover:bg-white/5" style="border-color: var(--border-hairline);">Edit</button>
+            <button data-admin-del="${esc(g.id)}" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-500 border border-rose-500/20 bg-rose-500/5 hover:bg-rose-500/10 transition">Delete</button>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function openAdminPanel() {
+      if (!isAdmin) return openSafeModal();
+      disarmResetBtn();
+      renderAdminList();
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    document.getElementById('adminPanelBtn').addEventListener('click', openAdminPanel);
+    document.getElementById('closeAdminBtn').addEventListener('click', () => closeModal('adminModal'));
+    document.getElementById('adminModal').addEventListener('click', e => { if (e.target.id === 'adminModal') closeModal('adminModal'); });
+    document.getElementById('adminAddBtn').addEventListener('click', () => { closeModal('adminModal'); openForm(); });
+    document.getElementById('adminLockBtn').addEventListener('click', () => {
+      isAdmin = false;
+      applyAdminVisibility();
+      closeModal('adminModal');
+      showToast('Vault locked', 'Vault controls hidden', 'warn');
+    });
+    document.getElementById('adminGamesList').addEventListener('click', e => {
+      const editBtn = e.target.closest('[data-admin-edit]');
+      if (editBtn) {
+        const g = games.find(x => x.id === editBtn.dataset.adminEdit);
+        closeModal('adminModal');
+        if (g) openForm(g);
+        return;
+      }
+      const delBtn = e.target.closest('[data-admin-del]');
+      if (delBtn) {
+        const id = delBtn.dataset.adminDel;
+        games = games.filter(g => g.id !== id);
+        favorites.delete(id);
+        saveGames(); saveFavs(); renderGames(); renderAdminList();
+        showToast('Game deleted', 'Removed from vault', 'warn');
+      }
+    });
+
+    document.getElementById('brand-logo').addEventListener('click', e => {
+      e.stopPropagation();
+      const logo = e.currentTarget;
+      logo.classList.remove('logo-bump');
+      void logo.offsetWidth;
+      logo.classList.add('logo-bump');
+
+      logoClickCount++;
+      clearTimeout(logoClickTimer);
+      if (logoClickCount >= 3) {
+        logoClickCount = 0;
+        if (isAdmin) openAdminPanel();
+        else openSafeModal();
+      } else {
+        logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 1200);
+      }
+    });
+
+    document.getElementById('safePinInput').addEventListener('input', () => {
+      safeDialAngle += 45;
+      document.getElementById('safeDial').style.transform = `rotate(${safeDialAngle}deg)`;
+    });
+
+    document.getElementById('safeCloseBtn').addEventListener('click', () => closeModal('safeModal'));
+    document.getElementById('safeModal').addEventListener('click', e => { if (e.target.id === 'safeModal') closeModal('safeModal'); });
+
+    document.getElementById('safeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const panel = document.getElementById('safePanel');
+      const val = document.getElementById('safePinInput').value.trim();
+      if (val === ADMIN_PIN) {
+        panel.classList.remove('safe-shake');
+        panel.classList.add('safe-unlocked');
+        document.getElementById('safeDial').style.borderColor = '#10b981';
+        isAdmin = true;
+        applyAdminVisibility();
+        setTimeout(() => {
+          closeModal('safeModal');
+          document.getElementById('safeDial').style.borderColor = 'var(--accent)';
+          showToast('Vault unlocked', 'Vault controls enabled', 'check');
+          openAdminPanel();
+        }, 420);
+      } else {
+        panel.classList.remove('safe-shake');
+        void panel.offsetWidth;
+        panel.classList.add('safe-shake');
+        document.getElementById('safePinInput').value = '';
+        showToast('Wrong PIN', 'Try again', 'warn');
+      }
+    });
+
+    /* ---------- Init + Direct Share Hash Check ---------- */
+    loadState();
+    applyAdminVisibility();
+    renderCategories();
+    renderGames();
+    syncGamesFromCloud();
+
+    if (location.hash.startsWith('#game=')) {
+      let targetId = '';
+      try { targetId = decodeURIComponent(location.hash.slice(6)); } catch {}
+      const found = games.find(g => g.id === targetId);
+      if (found) {
+        setTimeout(() => {
+          openDetail(found.id);
+          showToast('Direct link opened', found.title, 'share');
+        }, 220);
+      }
+    }
+  </script>
+</body>
+</html>
