@@ -946,6 +946,11 @@
       <span></span><span></span><span></span>
     </div>
     <span id="mpTitle" class="text-[11px] font-semibold truncate flex-1" style="color: var(--text-primary);">Now Playing</span>
+    <button id="mpSearchBtn" type="button" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 border transition hover:scale-105" style="background: var(--input-bg); border-color: var(--border-hairline); color: var(--accent);" title="Search YouTube Music" aria-label="Search YouTube Music">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+      </svg>
+    </button>
     <button id="mpMuteBtn" type="button" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 border transition hover:scale-105" style="background: var(--input-bg); border-color: var(--border-hairline); color: var(--accent);" title="Mute / Unmute" aria-label="Mute or unmute background music">
       <svg id="mpVolIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
@@ -958,6 +963,35 @@
     </button>
   </div>
 
+  <!-- YT Music Search Modal (Visitor Free Play) -->
+  <div id="ytSearchModal" class="modal-backdrop fixed inset-0 z-[72] flex items-center justify-center p-4 bg-black/50">
+    <div class="modal-panel w-full max-w-md glass-strong rounded-3xl overflow-hidden border" style="border-color: var(--border-strong);">
+      <div class="px-5 py-3.5 flex items-center justify-between border-b" style="border-color: var(--border-hairline);">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-accent"></span>
+          <h3 class="font-display font-extrabold text-sm">YouTube Music Search</h3>
+        </div>
+        <button id="ytCloseBtn" type="button" class="p-1.5 rounded-xl border text-xs" style="border-color: var(--border-hairline);" aria-label="Close">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <form id="ytSearchForm" class="flex gap-2">
+          <input id="ytSearchInput" type="text" placeholder="Search any song or artist..." class="flex-1 px-3.5 py-2 rounded-xl border text-xs focus:outline-none" style="background: var(--input-bg); border-color: var(--border-hairline);">
+          <button type="submit" class="accent-btn px-4 py-2 rounded-xl text-xs font-semibold shrink-0">Search</button>
+        </form>
+        <div id="ytNowBar" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs" style="background: var(--input-bg); border-color: var(--border-glow);">
+          <span id="ytNowTitle" class="truncate font-semibold text-accent">Playing YT Track</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="ytStopBtn" type="button" class="px-2 py-1 rounded-lg border text-[10px] font-semibold" style="border-color: var(--border-hairline);">Vault Radio</button>
+          </div>
+        </div>
+        <div id="ytResults" class="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+          <p class="text-[11px] text-center py-6 opacity-60">Type a song name to play free via YouTube.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="ytPlayerHost" class="fixed bottom-0 left-0 w-[200px] h-[120px] opacity-[0.01] pointer-events-none -z-10" aria-hidden="true"></div>
+
   <script>
     const VAULT_PIN = '6778';
     const STORAGE_KEY = 'gamevault_v5_games';
@@ -968,6 +1002,7 @@
     const FIREBASE_GAMES_URL = 'https://gamevault-e325b-default-rtdb.asia-southeast1.firebasedatabase.app/games.json';
     const FIREBASE_MUSIC_URL = 'https://gamevault-e325b-default-rtdb.asia-southeast1.firebasedatabase.app/music.json';
     const FIREBASE_MUSIC_STATE_URL = 'https://gamevault-e325b-default-rtdb.asia-southeast1.firebasedatabase.app/music_state.json';
+    const YT_API_KEY = 'AIzaSyDYW5dFP4F72Q1lUZoT5kM8XZ1x45c46qo';
     const CATEGORIES = ['All', 'Action', 'RPG', 'Co-op', 'Indie', 'Horror', 'Racing', 'Strategy'];
     const CAT_ICONS = { All: '✦', Action: '⚡', RPG: '⚔', 'Co-op': '◈', Indie: '✿', Horror: '☾', Racing: '▸', Strategy: '❖' };
 
@@ -1541,9 +1576,269 @@
           const nextMuted = !(deckA.muted || deckB.muted);
           deckA.muted = nextMuted;
           deckB.muted = nextMuted;
+          if (ytModeActive && ytPlayer && typeof ytPlayer.mute === 'function') {
+            if (nextMuted) ytPlayer.mute(); else ytPlayer.unMute();
+          }
           document.getElementById('mpVolIcon').classList.toggle('hidden', nextMuted);
           document.getElementById('mpMuteIcon').classList.toggle('hidden', !nextMuted);
-          document.getElementById('miniPlayer').classList.toggle('is-playing', !bgAudio.paused && !nextMuted);
+          document.getElementById('miniPlayer').classList.toggle('is-playing', (ytModeActive || !bgAudio.paused) && !nextMuted);
+        });
+      }
+
+      /* ---------- YT Music Search Mini-Player ---------- */
+      let ytPlayer = null;
+      let ytApiReady = false;
+      let ytModeActive = false;
+      let ytPendingId = null;
+
+      const ytModal = document.getElementById('ytSearchModal');
+      const mpSearchBtn = document.getElementById('mpSearchBtn');
+      const ytCloseBtn = document.getElementById('ytCloseBtn');
+      const ytSearchForm = document.getElementById('ytSearchForm');
+      const ytSearchInput = document.getElementById('ytSearchInput');
+      const ytResults = document.getElementById('ytResults');
+      const ytNowBar = document.getElementById('ytNowBar');
+      const ytNowTitle = document.getElementById('ytNowTitle');
+      const ytStopBtn = document.getElementById('ytStopBtn');
+
+      function ensureYtApi() {
+        if (window.YT && window.YT.Player) { ytApiReady = true; return; }
+        if (document.getElementById('ytIframeApiScript')) return;
+        const s = document.createElement('script');
+        s.id = 'ytIframeApiScript';
+        s.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(s);
+        window.onYouTubeIframeAPIReady = () => {
+          ytApiReady = true;
+          if (ytPendingId) {
+            const { id, title } = ytPendingId;
+            ytPendingId = null;
+            playYtTrack(id, title);
+          }
+        };
+      }
+
+      function playYtTrack(videoId, title) {
+        if (!videoId) return;
+        ytModeActive = true;
+        deckA.pause();
+        deckB.pause();
+        document.getElementById('miniPlayer').classList.remove('is-hidden');
+        document.getElementById('miniPlayer').classList.toggle('is-playing', !(deckA.muted || deckB.muted));
+        document.getElementById('mpTitle').textContent = title;
+        ytNowTitle.textContent = title;
+        ytNowBar.classList.remove('hidden');
+
+        if (!ytApiReady) {
+          ytPendingId = { id: videoId, title };
+          ensureYtApi();
+          return;
+        }
+        if (!ytPlayer) {
+          ytPlayer = new YT.Player('ytPlayerHost', {
+            height: '120',
+            width: '200',
+            videoId,
+            playerVars: {
+              autoplay: 1,
+              controls: 0,
+              playsinline: 1,
+              enablejsapi: 1,
+              origin: window.location.origin
+            },
+            events: {
+              onReady: ev => {
+                if (deckA.muted || deckB.muted) ev.target.mute();
+                else ev.target.setVolume(45);
+                ev.target.playVideo();
+              },
+              onStateChange: ev => {
+                if (ev.data === 0) stopYtAndResumeRadio();
+              },
+              onError: () => {
+                showToast('Embed blocked', 'This video blocks playback — try another result', 'warn');
+                stopYtAndResumeRadio();
+              }
+            }
+          });
+        } else {
+          ytPlayer.loadVideoById(videoId);
+          if (deckA.muted || deckB.muted) ytPlayer.mute();
+          else { ytPlayer.unMute(); ytPlayer.setVolume(45); }
+          ytPlayer.playVideo();
+        }
+        showToast('Playing from YouTube', title);
+      }
+
+      function stopYtAndResumeRadio() {
+        ytModeActive = false;
+        ytNowBar.classList.add('hidden');
+        if (ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
+        if (playlist.length) {
+          bgAudio.play().catch(() => {});
+          renderPlaylist();
+        } else {
+          document.getElementById('miniPlayer').classList.remove('is-playing');
+        }
+      }
+
+      function fmtDur(sec) {
+        const s = Number(sec) || 0;
+        if (s <= 0) return '';
+        const m = Math.floor(s / 60);
+        const r = Math.floor(s % 60);
+        return `${m}:${String(r).padStart(2, '0')}`;
+      }
+
+      async function searchYtMusic(query) {
+        // Direct YouTube URL / ID paste support (always works, zero API needed)
+        const directMatch = query.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+        if (directMatch) {
+          playYtTrack(directMatch[1], 'YouTube Track');
+          ytResults.innerHTML = `<p class="text-[11px] text-center py-6 text-emerald-400">Playing direct YouTube link!</p>`;
+          return;
+        }
+
+        ytResults.innerHTML = `<p class="text-[11px] text-center py-6 opacity-70">Searching...</p>`;
+        const renderYtTracks = tracks => {
+          ytResults.innerHTML = tracks.map(t => `
+            <button type="button" data-yt-id="${esc(t.id)}" data-yt-title="${esc(t.title)}" class="w-full flex items-center gap-2.5 p-2 rounded-xl border text-left hover:bg-white/10 transition" style="border-color: var(--border-hairline);">
+              ${t.thumb ? `<img src="${esc(t.thumb)}" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-accent-soft text-accent flex items-center justify-center shrink-0 text-xs">♪</div>`}
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-semibold truncate">${esc(t.title)}</div>
+                <div class="text-[10px] opacity-70 truncate">${esc(t.author)}${t.dur ? ` • ${esc(t.dur)}` : ''}</div>
+              </div>
+              <span class="text-xs text-accent px-1.5">▶</span>
+            </button>
+          `).join('');
+        };
+
+        // 0) Official YouTube Data API v3 (fast, reliable, locked to your domain)
+        if (YT_API_KEY) {
+          try {
+            const apiUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=10&q=${encodeURIComponent(query)}&key=${encodeURIComponent(YT_API_KEY)}`;
+            const res = await fetch(apiUrl);
+            const data = await res.json();
+            if (res.ok) {
+              const tracks = (data.items || []).map(item => ({
+                id: item.id?.videoId || '',
+                title: item.snippet?.title || 'Unknown track',
+                author: item.snippet?.channelTitle || '',
+                thumb: item.snippet?.thumbnails?.medium?.url || item.snippet?.thumbnails?.default?.url || '',
+                dur: ''
+              })).filter(t => t.id);
+              if (tracks.length) {
+                renderYtTracks(tracks);
+                return;
+              }
+            } else if (data?.error?.message) {
+              ytResults.innerHTML = `
+                <div class="text-center py-5 space-y-2 px-2">
+                  <p class="text-[11px] text-rose-400">YouTube API: ${esc(data.error.message)}</p>
+                  <p class="text-[10px] opacity-70">Make sure you're testing on <strong>krishrana1213-cyber.github.io</strong> (not Preview), or paste any YouTube link above.</p>
+                </div>`;
+              return;
+            }
+          } catch {}
+        }
+
+        // 1) Try YouTube search results via public CORS proxies (most reliable)
+        const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query + ' audio')}`;
+        const proxies = [
+          u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+          u => `https://corsproxy.io/?url=${encodeURIComponent(u)}`
+        ];
+        for (const wrap of proxies) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 6000);
+            const res = await fetch(wrap(ytUrl), { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+            const html = await res.text();
+            const m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
+            if (!m) continue;
+            const json = JSON.parse(m[1]);
+            const contents = json?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents || [];
+            const tracks = [];
+            for (const sec of contents) {
+              for (const item of (sec?.itemSectionRenderer?.contents || [])) {
+                const v = item?.videoRenderer;
+                if (!v || !v.videoId) continue;
+                const title = v.title?.runs?.map(r => r.text).join('') || 'Unknown track';
+                const author = v.ownerText?.runs?.[0]?.text || '';
+                const dur = v.lengthText?.simpleText || '';
+                const thumb = `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`;
+                tracks.push({ id: v.videoId, title, author, thumb, dur });
+                if (tracks.length >= 10) break;
+              }
+              if (tracks.length >= 10) break;
+            }
+            if (tracks.length) {
+              renderYtTracks(tracks);
+              return;
+            }
+          } catch {}
+        }
+
+        // 2) Fallback to Piped / Invidious APIs
+        const endpoints = [
+          q => `https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(q)}&filter=music_songs`,
+          q => `https://pipedapi.in.projectsegfau.lt/search?q=${encodeURIComponent(q)}&filter=music_songs`,
+          q => `https://pipedapi.smnz.de/search?q=${encodeURIComponent(q)}&filter=music_songs`,
+          q => `https://invidious.nerdvpn.de/api/v1/search?q=${encodeURIComponent(q)}&type=video`,
+          q => `https://inv.nadeko.net/api/v1/search?q=${encodeURIComponent(q)}&type=video`,
+          q => `https://invidious.fdn.fr/api/v1/search?q=${encodeURIComponent(q)}&type=video`
+        ];
+        for (const makeUrl of endpoints) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 4500);
+            const res = await fetch(makeUrl(query), { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const rawItems = Array.isArray(data) ? data : (data.items || []);
+            const tracks = rawItems.map(item => {
+              const id = item.videoId || (item.url ? (item.url.match(/[?&]v=([^&]+)/)?.[1] || item.url.split('/').pop()) : '');
+              const title = item.title || 'Unknown track';
+              const author = item.uploaderName || item.author || '';
+              const thumb = item.thumbnail || (item.videoThumbnails?.[0]?.url) || '';
+              const dur = fmtDur(item.duration || item.lengthSeconds);
+              return { id, title, author, thumb, dur };
+            }).filter(t => t.id).slice(0, 10);
+
+            if (tracks.length) {
+              renderYtTracks(tracks);
+              return;
+            }
+          } catch {}
+        }
+        ytResults.innerHTML = `
+          <div class="text-center py-5 space-y-2">
+            <p class="text-[11px] text-rose-400">Public search servers are busy right now.</p>
+            <p class="text-[10px] opacity-70">You can paste any <strong>YouTube link</strong> above to play it instantly.</p>
+          </div>`;
+      }
+
+      if (mpSearchBtn && ytModal) {
+        mpSearchBtn.addEventListener('click', () => {
+          ensureYtApi();
+          ytModal.classList.add('open');
+          setTimeout(() => ytSearchInput?.focus(), 60);
+        });
+        ytCloseBtn?.addEventListener('click', () => closeModal('ytSearchModal'));
+        ytModal.addEventListener('click', e => { if (e.target.id === 'ytSearchModal') closeModal('ytSearchModal'); });
+        ytStopBtn?.addEventListener('click', stopYtAndResumeRadio);
+        ytSearchForm?.addEventListener('submit', e => {
+          e.preventDefault();
+          const q = ytSearchInput.value.trim();
+          if (q) searchYtMusic(q);
+        });
+        ytResults?.addEventListener('click', e => {
+          const btn = e.target.closest('[data-yt-id]');
+          if (!btn) return;
+          playYtTrack(btn.dataset.ytId, btn.dataset.ytTitle);
         });
       }
       try { const t = localStorage.getItem(THEME_KEY); if (t) applyTheme(t, false); } catch {}
@@ -1837,7 +2132,7 @@
         if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) { e.preventDefault(); document.getElementById('spotlightModal').classList.add('open'); renderSpotlight(''); setTimeout(() => document.getElementById('spotlightInput').focus(), 50); }
         if (e.key === 'Escape') {
           if (themeMenu) themeMenu.classList.add('hidden');
-          ['safeModal','adminModal','lightboxModal','spotlightModal','formModal','detailModal','downloadModal'].forEach(closeModal);
+          ['safeModal','adminModal','lightboxModal','spotlightModal','formModal','detailModal','downloadModal','ytSearchModal'].forEach(closeModal);
         }
         if (!typing && (document.getElementById('detailModal').classList.contains('open') || document.getElementById('lightboxModal').classList.contains('open'))) {
           if (e.key === 'ArrowLeft') { galleryIdx--; updateGallery(); }
