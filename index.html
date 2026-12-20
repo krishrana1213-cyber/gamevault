@@ -922,23 +922,54 @@
     let games = [], favorites = new Set(), playlist = [], currentTrackIdx = 0;
     let activeCategory = 'All', onlyFavorites = false, sortBy = 'newest';
     let activeGameId = null, galleryIdx = 0, isAdmin = false, safeDialAngle = 0, resetArmed = false, resetTimer = null;
-    const bgAudio = new Audio();
-    bgAudio.volume = 0.45;
-    bgAudio.preload = 'auto';
-    bgAudio.addEventListener('ended', () => {
-      if (!playlist.length) return;
-      const nextIdx = (currentTrackIdx + 1) % playlist.length;
-      playTrack(nextIdx, true);
-    });
-    bgAudio.addEventListener('error', () => {
-      if (!playlist.length) return;
-      const failed = playlist[currentTrackIdx]?.title || 'Track';
-      showToast('Skipping unplayable track', failed, 'warn');
-      if (playlist.length > 1) {
-        const nextIdx = (currentTrackIdx + 1) % playlist.length;
-        setTimeout(() => playTrack(nextIdx, false), 600);
+    const TARGET_BG_VOL = 0.18;
+    const CROSSFADE_SEC = 4.0;
+    const deckA = new Audio();
+    const deckB = new Audio();
+    deckA.volume = TARGET_BG_VOL; deckA.preload = 'auto';
+    deckB.volume = 0; deckB.preload = 'auto';
+    let bgAudio = deckA;
+    let crossfading = false;
+
+    function fadeVolume(audio, from, to, ms, onDone) {
+      const start = performance.now();
+      audio.volume = Math.max(0, Math.min(1, from));
+      function tick(now) {
+        const p = Math.min(1, (now - start) / ms);
+        audio.volume = Math.max(0, Math.min(1, from + (to - from) * p));
+        if (p < 1) requestAnimationFrame(tick);
+        else if (onDone) onDone();
       }
-    });
+      requestAnimationFrame(tick);
+    }
+
+    function bindDeckEvents(deck) {
+      deck.addEventListener('timeupdate', () => {
+        if (deck !== bgAudio || crossfading || playlist.length < 2) return;
+        if (!deck.duration || !isFinite(deck.duration)) return;
+        if (deck.duration - deck.currentTime <= CROSSFADE_SEC && deck.duration > CROSSFADE_SEC + 1) {
+          crossfading = true;
+          const nextIdx = (currentTrackIdx + 1) % playlist.length;
+          playTrack(nextIdx, true, true);
+        }
+      });
+      deck.addEventListener('ended', () => {
+        if (deck !== bgAudio || crossfading || !playlist.length) return;
+        const nextIdx = (currentTrackIdx + 1) % playlist.length;
+        playTrack(nextIdx, true, false);
+      });
+      deck.addEventListener('error', () => {
+        if (deck !== bgAudio || !playlist.length) return;
+        const failed = playlist[currentTrackIdx]?.title || 'Track';
+        showToast('Skipping unplayable track', failed, 'warn');
+        if (playlist.length > 1) {
+          const nextIdx = (currentTrackIdx + 1) % playlist.length;
+          setTimeout(() => playTrack(nextIdx, false, false), 600);
+        }
+      });
+    }
+    bindDeckEvents(deckA);
+    bindDeckEvents(deckB);
     /* ---------- Core Utility Helpers ---------- */
     function esc(s) {
       return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -1264,13 +1295,14 @@
         ? Math.max(0, (Date.now() - Number(state.startedAt)) / 1000)
         : Math.max(0, Number(state.pausedAt) || 0);
 
-      const doSeekAndPlay = () => {
-        if (bgAudio.duration && seekTo >= bgAudio.duration) {
+      const syncAndPlay = () => {
+        if (bgAudio.duration && seekTo > 0) {
           bgAudio.currentTime = seekTo % bgAudio.duration;
-        } else if (seekTo > 0 && Math.abs(bgAudio.currentTime - seekTo) > 1.5) {
+        } else if (seekTo > 0) {
           bgAudio.currentTime = seekTo;
         }
         if (state.isPlaying && autoStart) {
+          bgAudio.volume = TARGET_BG_VOL;
           bgAudio.play().then(() => {
             document.getElementById('admPlayToggle').textContent = 'Pause';
           }).catch(() => {});
@@ -1278,32 +1310,80 @@
           bgAudio.pause();
           document.getElementById('admPlayToggle').textContent = 'Play';
         }
+        renderPlaylist();
       };
 
-      if (bgAudio.readyState >= 1) doSeekAndPlay();
-      else bgAudio.addEventListener('loadedmetadata', doSeekAndPlay, { once: true });
-
-      renderPlaylist();
+      if (bgAudio.readyState >= 1) syncAndPlay();
+      else bgAudio.addEventListener('loadedmetadata', syncAndPlay, { once: true });
     }
 
     function renderPlaylist() {
       const box = document.getElementById('admPlaylistList');
-      box.innerHTML = playlist.length ? playlist.map((t,i) => `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs" style="background:var(--bg-elevated);border-color:${i===currentTrackIdx?'var(--accent)':'var(--border-hairline)'}"><button data-trk-play="${i}" class="truncate text-left flex-1">${i===currentTrackIdx?'♪ ':''}${esc(t.title)}</button><button data-trk-del="${i}" class="text-rose-400 px-1.5">✕</button></div>`).join('') : `<p class="text-[11px] opacity-60">No tracks synced yet.</p>`;
-      document.getElementById('admNowPlaying').textContent = playlist[currentTrackIdx] ? `Playing: ${playlist[currentTrackIdx].title}` : 'Stopped';
+      const now = document.getElementById('admNowPlaying');
+      if (!box) return;
+      if (!playlist.length) {
+        box.innerHTML = `<p class="text-[11px] opacity-60">No tracks synced yet.</p>`;
+        if (now) now.textContent = 'Stopped';
+        return;
+      }
+      if (now) {
+        const cur = playlist[currentTrackIdx]?.title || 'Track';
+        now.textContent = bgAudio.paused ? `Paused: ${cur}` : `Playing: ${cur}`;
+      }
+      box.innerHTML = playlist.map((t, i) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border ${i === currentTrackIdx ? 'border-emerald-400/50 bg-white/10' : ''}" style="border-color: var(--border-hairline);">
+          <button type="button" data-trk-play="${i}" class="text-left text-xs font-medium truncate flex-1 hover:text-accent">${esc(t.title)}</button>
+          <button type="button" data-trk-del="${i}" class="text-xs text-rose-400 hover:text-rose-300 px-1.5">✕</button>
+        </div>
+      `).join('');
     }
-    function playTrack(idx, broadcast = true) {
+
+    function playTrack(idx, broadcast = true, doCrossfade = false) {
       if (!playlist.length) return;
+      const prevDeck = bgAudio;
+      const nextDeck = prevDeck === deckA ? deckB : deckA;
       currentTrackIdx = ((idx % playlist.length) + playlist.length) % playlist.length;
-      bgAudio.src = encodeURI(decodeURI(playlist[currentTrackIdx].url));
-      bgAudio.load();
-      bgAudio.currentTime = 0;
-      const startPlayback = () => {
-        bgAudio.play().then(() => {
-          document.getElementById('admPlayToggle').textContent = 'Pause';
-        }).catch(() => {});
-      };
-      if (bgAudio.readyState >= 2) startPlayback();
-      else bgAudio.addEventListener('canplay', startPlayback, { once: true });
+      const nextUrl = encodeURI(decodeURI(playlist[currentTrackIdx].url));
+
+      if (doCrossfade && !prevDeck.paused) {
+        crossfading = true;
+        nextDeck.src = nextUrl;
+        nextDeck.currentTime = 0;
+        nextDeck.volume = 0;
+        nextDeck.load();
+        const startFade = () => {
+          nextDeck.play().then(() => {
+            bgAudio = nextDeck;
+            document.getElementById('admPlayToggle').textContent = 'Pause';
+            fadeVolume(prevDeck, prevDeck.volume, 0, CROSSFADE_SEC * 900, () => {
+              prevDeck.pause();
+              prevDeck.currentTime = 0;
+            });
+            fadeVolume(nextDeck, 0, TARGET_BG_VOL, CROSSFADE_SEC * 900, () => {
+              crossfading = false;
+            });
+          }).catch(() => {
+            crossfading = false;
+          });
+        };
+        if (nextDeck.readyState >= 2) startFade();
+        else nextDeck.addEventListener('canplay', startFade, { once: true });
+      } else {
+        crossfading = false;
+        prevDeck.pause();
+        bgAudio.src = nextUrl;
+        bgAudio.load();
+        bgAudio.currentTime = 0;
+        bgAudio.volume = TARGET_BG_VOL;
+        const startPlayback = () => {
+          bgAudio.play().then(() => {
+            document.getElementById('admPlayToggle').textContent = 'Pause';
+          }).catch(() => {});
+        };
+        if (bgAudio.readyState >= 2) startPlayback();
+        else bgAudio.addEventListener('canplay', startPlayback, { once: true });
+      }
+
       if (broadcast) {
         pushMusicState({ trackIdx: currentTrackIdx, startedAt: Date.now(), pausedAt: 0, isPlaying: true });
       }
