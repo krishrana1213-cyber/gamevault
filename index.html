@@ -924,161 +924,270 @@
     let activeGameId = null, galleryIdx = 0, isAdmin = false, safeDialAngle = 0, resetArmed = false, resetTimer = null;
     const bgAudio = new Audio();
     bgAudio.volume = 0.45;
-    bgAudio.addEventListener('ended', () => playTrack(currentTrackIdx + 1));
+    bgAudio.preload = 'auto';
+    bgAudio.addEventListener('ended', () => {
+      if (!playlist.length) return;
+      const nextIdx = (currentTrackIdx + 1) % playlist.length;
+      playTrack(nextIdx, true);
+    });
+    bgAudio.addEventListener('error', () => {
+      if (!playlist.length) return;
+      const failed = playlist[currentTrackIdx]?.title || 'Track';
+      showToast('Skipping unplayable track', failed, 'warn');
+      if (playlist.length > 1) {
+        const nextIdx = (currentTrackIdx + 1) % playlist.length;
+        setTimeout(() => playTrack(nextIdx, false), 600);
+      }
+    });
+    /* ---------- Core Utility Helpers ---------- */
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function slugify(str) {
+      return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('game-' + Date.now());
+    }
+    function parseSizeMB(s) {
+      const m = String(s || '').match(/([\d.]+)\s*(tb|gb|mb|kb)?/i);
+      if (!m) return 0;
+      const n = parseFloat(m[1]), u = (m[2] || 'gb').toLowerCase();
+      return u === 'tb' ? n * 1048576 : u === 'gb' ? n * 1024 : u === 'kb' ? n / 1024 : n;
+    }
+    function fmtDate(ts) {
+      return new Date(ts || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    function getHostName(url) {
+      try {
+        const host = new URL(url).hostname.replace(/^www\./i, '').toLowerCase();
+        const known = [
+          ['gofile.io', 'GoFile'], ['mediafire.com', 'MediaFire'], ['mega.nz', 'MEGA'],
+          ['pixeldrain.com', 'PixelDrain'], ['drive.google.com', 'Google Drive'],
+          ['1fichier.com', '1Fichier'], ['buzzheavier.com', 'Buzzheavier'],
+          ['krakenfiles.com', 'KrakenFiles'], ['dropbox.com', 'Dropbox'],
+          ['qiwi.gg', 'Qiwi'], ['datanodes.to', 'DataNodes']
+        ];
+        for (const [match, name] of known) if (host.includes(match)) return name;
+        return host.split('.')[0].replace(/^\w/, c => c.toUpperCase()) || 'Direct Link';
+      } catch {
+        return 'Direct Link';
+      }
+    }
+    function getDownloads(game) {
+      if (!game) return [];
+      if (Array.isArray(game.downloads) && game.downloads.length) {
+        return game.downloads.filter(d => d && String(d.url || '').trim()).map((d, idx) => {
+          const url = String(d.url).trim();
+          const host = getHostName(url);
+          const label = String(d.label || '').trim() || (game.downloads.length > 1 ? `File ${idx + 1} (${host})` : host);
+          return { label, url, host };
+        });
+      }
+      const list = [];
+      if (game.url && String(game.url).trim()) list.push({ label: getHostName(game.url), url: String(game.url).trim(), host: getHostName(game.url) });
+      if (game.mirrorUrl && String(game.mirrorUrl).trim()) list.push({ label: getHostName(game.mirrorUrl) + ' Mirror', url: String(game.mirrorUrl).trim(), host: getHostName(game.mirrorUrl) });
+      return list;
+    }
+    function parseShots(raw) {
+      return String(raw || '').split(/\n+/).flatMap(line => line.trim().startsWith('data:image/') ? [line.trim()] : line.split(',')).map(s => s.trim()).filter(Boolean);
+    }
+    function compressImg(file, maxWidth = 1100, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) { reject(new Error('Invalid image')); return; }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
-    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-    const slugify = s => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || ('game-' + Date.now());
-    const parseSizeMB = s => { const m = String(s || '').match(/([\d.]+)\s*(tb|gb|mb|kb)?/i); if (!m) return 0; const n = parseFloat(m[1]), u = (m[2]||'gb').toLowerCase(); return u==='tb'?n*1048576:u==='gb'?n*1024:u==='kb'?n/1024:n; };
-    const getHostName = url => { try { const h = new URL(url).hostname.replace(/^www\./,''); return h.split('.')[0].replace(/^\w/,c=>c.toUpperCase()) || 'Direct'; } catch { return 'Direct'; } };
-    const getDownloads = g => Array.isArray(g.downloads) && g.downloads.length ? g.downloads.filter(d => d && d.url) : (g.url ? [{ label: getHostName(g.url), url: g.url }, ...(g.mirrorUrl ? [{ label: 'Mirror', url: g.mirrorUrl }] : [])] : []);
-    const getShots = g => { const l = Array.isArray(g.screenshots) ? g.screenshots.filter(Boolean) : []; if (!l.length && g.cover) l.push(g.cover); return l; };
-    const closeModal = id => { document.getElementById(id).classList.remove('open'); if (id === 'detailModal') activeGameId = null; };
-
-    function showToast(title, sub = '', type = 'info') {
+    function showToast(title, sub = '', type = 'ok') {
       const stack = document.getElementById('toastStack');
+      if (!stack) return;
       const el = document.createElement('div');
-      el.className = 'toast-item relative overflow-hidden glass-strong rounded-2xl px-4 py-3 border pointer-events-auto';
+      el.className = 'toast-item pointer-events-auto relative overflow-hidden glass-strong rounded-2xl px-4 py-3 border';
       el.style.borderColor = type === 'warn' ? 'rgba(244,63,94,0.45)' : 'var(--border-strong)';
-      el.innerHTML = `<p class="text-xs font-bold">${esc(title)}</p>${sub ? `<p class="text-[11px] opacity-75 truncate">${esc(sub)}</p>` : ''}<div class="toast-bar absolute bottom-0 left-0 right-0 h-[2px]" style="background:var(--accent-grad)"></div>`;
+      el.innerHTML = `<div class="text-xs font-bold">${esc(title)}</div>${sub ? `<div class="text-[11px] opacity-75 mt-0.5">${esc(sub)}</div>` : ''}<div class="toast-bar absolute bottom-0 left-0 right-0 h-[2.5px]" style="background:${type === 'warn' ? '#f43f5e' : 'var(--accent-grad)'}"></div>`;
       stack.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
+      setTimeout(() => el.remove(), 3100);
     }
-
-    function applyTheme(t, notify = true) {
-      document.documentElement.setAttribute('data-theme', t);
-      try { localStorage.setItem(THEME_KEY, t); } catch {}
-      if (notify) showToast('Theme changed', t.charAt(0).toUpperCase() + t.slice(1));
+    function applyTheme(theme, notify = true) {
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem(THEME_KEY, theme); } catch {}
+      if (notify) showToast('Theme updated', theme.charAt(0).toUpperCase() + theme.slice(1));
     }
-
     function applyAdminUI() {
-      document.getElementById('addGameBtn').classList.toggle('hidden', !isAdmin);
-      document.getElementById('dEditBtn').classList.toggle('hidden', !isAdmin);
-      document.getElementById('dDeleteBtn').classList.toggle('hidden', !isAdmin);
-      document.getElementById('vaultBtn').classList.toggle('accent-pill-active', isAdmin);
+      document.getElementById('addGameBtn')?.classList.toggle('hidden', !isAdmin);
+      document.getElementById('dEditBtn')?.classList.toggle('hidden', !isAdmin);
+      document.getElementById('dDeleteBtn')?.classList.toggle('hidden', !isAdmin);
+    }
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+      if (id === 'detailModal') {
+        activeGameId = null;
+        if (location.hash.startsWith('#game=')) {
+          try { history.replaceState(null, '', location.href.split('#')[0]); } catch {}
+        }
+      }
     }
 
+    /* ---------- Categories & Game Grid ---------- */
     function renderCategories() {
       const bar = document.getElementById('categoryBar');
-      bar.innerHTML = CATEGORIES.map(cat => `<button type="button" data-cat="${esc(cat)}" class="${cat === activeCategory ? 'cat-active' : ''}"><span>${CAT_ICONS[cat] || '•'}</span><span>${esc(cat)}</span></button>`).join('');
+      if (!bar) return;
+      bar.innerHTML = CATEGORIES.map(cat => `
+        <button data-cat="${esc(cat)}" class="${cat === activeCategory ? 'cat-active' : ''}">
+          <span>${CAT_ICONS[cat] || '•'}</span>
+          <span>${esc(cat)}</span>
+        </button>
+      `).join('');
+      bar.onclick = e => {
+        const b = e.target.closest('button[data-cat]');
+        if (!b) return;
+        activeCategory = b.dataset.cat;
+        renderCategories();
+        renderGames();
+      };
     }
-
     function renderGames() {
-      let list = games.filter(g => (activeCategory === 'All' || g.category === activeCategory) && (!onlyFavorites || favorites.has(g.id)));
-      if (sortBy === 'name') list.sort((a,b) => a.title.localeCompare(b.title));
-      else if (sortBy === 'size') list.sort((a,b) => parseSizeMB(b.size) - parseSizeMB(a.size));
-      else list.sort((a,b) => (b.addedAt||0) - (a.addedAt||0));
+      const list = games.filter(g => {
+        if (activeCategory !== 'All' && g.category !== activeCategory) return false;
+        if (onlyFavorites && !favorites.has(g.id)) return false;
+        return true;
+      });
+      if (sortBy === 'name') list.sort((a, b) => a.title.localeCompare(b.title));
+      else if (sortBy === 'size') list.sort((a, b) => parseSizeMB(b.size) - parseSizeMB(a.size));
+      else list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
 
       document.getElementById('resultsLabel').textContent = `${list.length} ${list.length === 1 ? 'game' : 'games'}`;
       document.getElementById('favCount').textContent = favorites.size;
+
       const box = document.getElementById('gamesContainer');
       const empty = document.getElementById('emptyState');
       if (!list.length) { box.innerHTML = ''; empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
 
       box.innerHTML = list.map(g => {
-        const dls = getDownloads(g), fav = favorites.has(g.id), shots = getShots(g).length;
-        const dlHtml = dls.slice(0,2).map((d,i) => `<a href="${esc(d.url)}" data-dl-link="1" data-dl-title="${esc(g.title)}" data-dl-label="${esc(d.label)}" class="${i===0?'accent-btn':'bg-white/90 text-slate-900'} px-2.5 py-1.5 rounded-xl text-[11px] font-semibold truncate max-w-[120px]">${esc(d.label)}</a>`).join('');
+        const dls = getDownloads(g);
+        const isFav = favorites.has(g.id);
+        const dlBtns = dls.slice(0, 2).map((d, idx) => `
+          <a href="${esc(d.url)}" data-dl-link="1" data-dl-title="${esc(g.title)}" class="${idx === 0 ? 'accent-btn' : 'bg-white/90 text-slate-900'} inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold max-w-[125px]">
+            <span class="truncate">${esc(d.label)}</span>
+          </a>
+        `).join('');
         return `
           <article data-id="${esc(g.id)}" class="game-card flex flex-col cursor-pointer">
-            <div class="relative aspect-[4/5] w-full overflow-hidden">
-              <img src="${esc(g.cover || getShots(g)[0] || '')}" alt="${esc(g.title)}" loading="lazy" class="card-cover w-full h-full object-cover" onerror="this.style.opacity='0'">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-              <div class="absolute top-3 left-3 right-3 flex justify-between text-[10px] font-semibold">
-                <span class="px-2 py-1 rounded-full bg-black/60 text-white">${esc(g.category)}</span>
-                <span class="px-2 py-1 rounded-full bg-black/60 text-white font-mono">${esc(g.size)}</span>
+            <div class="relative aspect-[4/5] w-full overflow-hidden bg-black/25">
+              <img src="${esc(g.cover || (g.screenshots?.[0] || ''))}" alt="${esc(g.title)}" loading="lazy" class="card-cover w-full h-full object-cover" onerror="this.style.opacity='0'">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent pointer-events-none"></div>
+              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/60 text-white">${esc(g.category)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-black/60 text-white">${esc(g.size)}</span>
               </div>
-              <div class="card-actions-overlay absolute bottom-3 left-3 right-3 flex items-end justify-between gap-1.5">
-                <div class="flex flex-wrap gap-1">${dlHtml}</div>
-                <button data-fav-id="${esc(g.id)}" data-stop="1" class="p-2 rounded-xl bg-white/90 ${fav?'text-rose-500':'text-slate-700'}" title="Favorite">${fav?'♥':'♡'}</button>
+              <div class="card-actions-overlay absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-1.5">
+                <div class="flex flex-wrap gap-1">${dlBtns}</div>
+                <button data-fav-id="${esc(g.id)}" class="p-1.5 rounded-xl bg-black/60 text-white ${isFav ? 'text-rose-400' : ''}" title="Favorite">${isFav ? '♥' : '♡'}</button>
               </div>
             </div>
-            <div class="p-3.5 space-y-1">
+            <div class="p-3.5 flex flex-col gap-1">
               <div class="flex items-start justify-between gap-2">
                 <h3 class="font-display font-bold text-sm truncate">${esc(g.title)}</h3>
-                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-accent-soft text-accent shrink-0">${esc(g.version)}</span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-accent-soft text-accent shrink-0">${esc(g.version)}</span>
               </div>
-              <div class="flex justify-between text-[11px]" style="color: var(--text-muted)">
-                <span>${esc(g.mode || 'Solo')}</span>
-                <span>${shots} ${shots===1?'shot':'shots'}</span>
-              </div>
+              <div class="text-[11px]" style="color:var(--text-muted)">${esc(g.mode || 'Solo')}</div>
             </div>
-          </article>`;
+          </article>
+        `;
       }).join('');
     }
 
+    /* ---------- Details Modal & Gallery ---------- */
+    function getGameShots(g) {
+      const list = Array.isArray(g?.screenshots) ? g.screenshots.filter(Boolean) : [];
+      if (!list.length && g?.cover) list.push(g.cover);
+      return list;
+    }
     function updateGallery() {
-      const g = games.find(x => x.id === activeGameId); if (!g) return;
-      const shots = getShots(g); if (!shots.length) return;
+      const g = games.find(x => x.id === activeGameId);
+      if (!g) return;
+      const shots = getGameShots(g);
+      if (!shots.length) return;
       galleryIdx = ((galleryIdx % shots.length) + shots.length) % shots.length;
       document.getElementById('galleryMainImg').src = shots[galleryIdx];
       document.getElementById('galleryCounter').textContent = `${galleryIdx + 1} / ${shots.length}`;
-      document.getElementById('galleryThumbs').innerHTML = shots.map((s,i) => `<button data-shot="${i}" class="shrink-0 w-20 h-12 rounded-xl overflow-hidden border-2" style="border-color:${i===galleryIdx?'var(--accent)':'transparent'};opacity:${i===galleryIdx?1:0.55}"><img src="${esc(s)}" class="w-full h-full object-cover"></button>`).join('');
+      document.getElementById('galleryThumbs').innerHTML = shots.map((src, i) => `
+        <button data-shot="${i}" class="shrink-0 w-20 h-12 rounded-xl overflow-hidden border-2 ${i === galleryIdx ? '' : 'opacity-60 hover:opacity-100'}" style="border-color:${i === galleryIdx ? 'var(--accent)' : 'transparent'}">
+          <img src="${esc(src)}" alt="" class="w-full h-full object-cover">
+        </button>
+      `).join('');
       if (document.getElementById('lightboxModal').classList.contains('open')) {
         document.getElementById('lbImg').src = shots[galleryIdx];
         document.getElementById('lbCounter').textContent = `${galleryIdx + 1} / ${shots.length}`;
       }
     }
-
     function openDetail(id) {
-      const g = games.find(x => x.id === id); if (!g) return;
-      activeGameId = id; galleryIdx = 0;
+      const g = games.find(x => x.id === id);
+      if (!g) return;
+      activeGameId = id;
+      galleryIdx = 0;
       document.getElementById('dTitle').textContent = g.title;
       document.getElementById('dCategory').textContent = g.category;
       document.getElementById('dMode').textContent = g.mode || 'Solo';
       document.getElementById('dVersion').textContent = g.version;
       document.getElementById('dSize').textContent = g.size;
-      document.getElementById('dDate').textContent = new Date(g.addedAt || Date.now()).toLocaleDateString();
-      document.getElementById('dDesc').textContent = g.desc || 'Clean ad-free direct download.';
-      document.getElementById('dNotes').textContent = g.notes || 'Extract and launch the executable.';
-      document.getElementById('dDownloadsWrap').innerHTML = getDownloads(g).map((d,i) => `<a href="${esc(d.url)}" data-dl-link="1" data-dl-title="${esc(g.title)}" data-dl-label="${esc(d.label)}" class="${i===0?'accent-btn':'border'} w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-semibold" style="${i>0?'border-color:var(--border-glow);background:var(--input-bg)':''}"><span>${esc(d.label)}</span><span class="text-[10px] opacity-80">${esc(getHostName(d.url))}</span></a>`).join('');
+      document.getElementById('dDate').textContent = fmtDate(g.addedAt);
+      document.getElementById('dDesc').textContent = g.desc || 'Clean, ad-free direct download.';
+      document.getElementById('dNotes').textContent = g.notes || 'Extract archive and run the main executable.';
+      document.getElementById('dDownloadsWrap').innerHTML = getDownloads(g).map((d, i) => `
+        <a href="${esc(d.url)}" data-dl-link="1" data-dl-title="${esc(g.title)}" class="${i === 0 ? 'accent-btn' : 'border'} w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-xs font-semibold" ${i > 0 ? 'style="background:var(--input-bg);border-color:var(--border-glow)"' : ''}>
+          <span class="truncate">${esc(d.label)}</span>
+          <span class="font-mono text-[10px] opacity-80">${esc(d.host)}</span>
+        </a>
+      `).join('');
       const hw = document.getElementById('dHashWrap');
-      if (g.hash) { document.getElementById('dHash').textContent = g.hash; hw.classList.remove('hidden'); } else hw.classList.add('hidden');
+      if (g.hash) { document.getElementById('dHash').textContent = g.hash; hw.classList.remove('hidden'); }
+      else hw.classList.add('hidden');
       document.getElementById('dFavIcon').setAttribute('fill', favorites.has(id) ? '#f43f5e' : 'none');
       applyAdminUI();
       updateGallery();
       document.getElementById('detailModal').classList.add('open');
     }
 
-    let dlRaf = null, dlCancel = false;
+    /* ---------- Animated Download Ring ---------- */
+    let dlCancel = false;
     function triggerDownload(url, title) {
-      dlCancel = false; if (dlRaf) cancelAnimationFrame(dlRaf);
-      const modal = document.getElementById('downloadModal'), ring = document.getElementById('dlRingFill');
-      document.getElementById('dlGameTitle').textContent = title;
+      dlCancel = false;
+      const modal = document.getElementById('downloadModal');
+      const fill = document.getElementById('dlRingFill');
+      const pctEl = document.getElementById('dlPercentText');
+      const statusEl = document.getElementById('dlStatusText');
+      document.getElementById('dlGameTitle').textContent = title || 'Direct Download';
       modal.classList.add('open');
-      const start = performance.now(), C = 314.16;
-      const step = now => {
+      const start = performance.now(), dur = 1200, circ = 314.16;
+      function step(now) {
         if (dlCancel) return;
-        const p = Math.min(1, (now - start) / 1100);
-        ring.style.strokeDashoffset = `${C * (1 - p)}`;
-        document.getElementById('dlPercentText').textContent = `${Math.round(p * 100)}%`;
-        document.getElementById('dlStatusText').textContent = p < 0.7 ? 'Verifying link...' : `Opening ${getHostName(url)}...`;
-        if (p < 1) dlRaf = requestAnimationFrame(step);
-        else { modal.classList.remove('open'); window.open(url, '_blank', 'noopener,noreferrer'); }
-      };
-      dlRaf = requestAnimationFrame(step);
-    }
-
-    /* Form Helpers */
-    function parseShots(raw) { return String(raw||'').split(/\n+/).flatMap(l => l.trim().startsWith('data:image/') ? [l.trim()] : l.split(',')).map(s => s.trim()).filter(Boolean); }
-    function compressImg(file, maxW = 1100, q = 0.78) {
-      return new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = e => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxW / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            res(canvas.toDataURL('image/jpeg', q));
-          };
-          img.onerror = rej;
-          img.src = e.target.result;
-        };
-        r.onerror = rej;
-        r.readAsDataURL(file);
-      });
+        const p = Math.min(1, (now - start) / dur);
+        fill.style.strokeDashoffset = `${circ * (1 - p)}`;
+        pctEl.textContent = `${Math.round(p * 100)}%`;
+        statusEl.textContent = p < 0.5 ? 'Preparing link...' : `Opening ${getHostName(url)}...`;
+        if (p < 1) requestAnimationFrame(step);
+        else {
+          closeModal('downloadModal');
+          window.open(url, '_blank', 'noopener,noreferrer');
+          showToast('Download opened', getHostName(url));
+        }
+      }
+      requestAnimationFrame(step);
     }
 
     function updateFormPreviews() {
@@ -1185,10 +1294,16 @@
     function playTrack(idx, broadcast = true) {
       if (!playlist.length) return;
       currentTrackIdx = ((idx % playlist.length) + playlist.length) % playlist.length;
-      bgAudio.src = playlist[currentTrackIdx].url;
+      bgAudio.src = encodeURI(decodeURI(playlist[currentTrackIdx].url));
+      bgAudio.load();
       bgAudio.currentTime = 0;
-      bgAudio.play().catch(() => {});
-      document.getElementById('admPlayToggle').textContent = 'Pause';
+      const startPlayback = () => {
+        bgAudio.play().then(() => {
+          document.getElementById('admPlayToggle').textContent = 'Pause';
+        }).catch(() => {});
+      };
+      if (bgAudio.readyState >= 2) startPlayback();
+      else bgAudio.addEventListener('canplay', startPlayback, { once: true });
       if (broadcast) {
         pushMusicState({ trackIdx: currentTrackIdx, startedAt: Date.now(), pausedAt: 0, isPlaying: true });
       }
@@ -1248,24 +1363,42 @@
 
       const unlockAutoplay = () => {
         if (!playlist.length) return;
-        if (musicState && musicState.isPlaying) {
-          applyMusicState(musicState, true);
-        } else if (!musicSyncLoaded && bgAudio.paused) {
-          playTrack(0, false);
+        const targetIdx = (musicState && typeof musicState.trackIdx === 'number')
+          ? ((musicState.trackIdx % playlist.length) + playlist.length) % playlist.length
+          : (currentTrackIdx || 0);
+        currentTrackIdx = targetIdx;
+        const targetSrc = playlist[targetIdx].url;
+        if (!bgAudio.src || bgAudio.src !== targetSrc) {
+          bgAudio.src = targetSrc;
         }
-        window.removeEventListener('pointerdown', unlockAutoplay);
-        window.removeEventListener('keydown', unlockAutoplay);
+
+        const seekTo = musicState && musicState.isPlaying && musicState.startedAt
+          ? Math.max(0, (Date.now() - Number(musicState.startedAt)) / 1000)
+          : Math.max(0, Number(musicState?.pausedAt) || 0);
+
+        const playPromise = bgAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            if (seekTo > 0) {
+              if (bgAudio.duration && seekTo >= bgAudio.duration) {
+                bgAudio.currentTime = seekTo % bgAudio.duration;
+              } else if (Math.abs(bgAudio.currentTime - seekTo) > 1.5) {
+                bgAudio.currentTime = seekTo;
+              }
+            }
+            document.getElementById('admPlayToggle').textContent = 'Pause';
+            renderPlaylist();
+            window.removeEventListener('pointerdown', unlockAutoplay);
+            window.removeEventListener('touchstart', unlockAutoplay);
+            window.removeEventListener('click', unlockAutoplay);
+            window.removeEventListener('keydown', unlockAutoplay);
+          }).catch(() => {});
+        }
       };
-      window.addEventListener('pointerdown', unlockAutoplay, { once: true });
-      window.addEventListener('keydown', unlockAutoplay, { once: true });
-      document.getElementById('favFilterBtn').addEventListener('click', () => { onlyFavorites = !onlyFavorites; document.getElementById('favFilterBtn').classList.toggle('accent-pill-active', onlyFavorites); renderGames(); });
-      document.getElementById('sortSelect').addEventListener('change', e => { sortBy = e.target.value; renderGames(); });
-      document.getElementById('emptyClearBtn').addEventListener('click', () => { activeCategory = 'All'; onlyFavorites = false; document.getElementById('favFilterBtn').classList.remove('accent-pill-active'); renderCategories(); renderGames(); });
-
-      document.getElementById('themeBtn').addEventListener('click', e => { e.stopPropagation(); document.getElementById('themeMenu').classList.toggle('hidden'); });
-      document.getElementById('themeMenu').addEventListener('click', e => { const b = e.target.closest('[data-theme-pick]'); if (b) { applyTheme(b.dataset.themePick); document.getElementById('themeMenu').classList.add('hidden'); } });
-      document.addEventListener('click', e => { if (!document.getElementById('themeWrapper').contains(e.target)) document.getElementById('themeMenu').classList.add('hidden'); });
-
+      window.addEventListener('pointerdown', unlockAutoplay);
+      window.addEventListener('touchstart', unlockAutoplay, { passive: true });
+      window.addEventListener('click', unlockAutoplay);
+      window.addEventListener('keydown', unlockAutoplay);
       document.getElementById('vaultBtn').addEventListener('click', () => { if (isAdmin) { renderAdminList(); document.getElementById('adminModal').classList.add('open'); } else openSafeModal(); });
       document.getElementById('safeCloseBtn').addEventListener('click', () => closeModal('safeModal'));
       document.getElementById('safeModal').addEventListener('click', e => { if (e.target.id === 'safeModal') closeModal('safeModal'); });
