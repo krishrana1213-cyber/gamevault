@@ -1576,6 +1576,9 @@
           const nextMuted = !(deckA.muted || deckB.muted);
           deckA.muted = nextMuted;
           deckB.muted = nextMuted;
+          if (!nextMuted && !ytModeActive && playlist.length && bgAudio.paused) {
+            bgAudio.play().catch(() => {});
+          }
           if (ytModeActive && ytPlayer && typeof ytPlayer.mute === 'function') {
             if (nextMuted) ytPlayer.mute(); else ytPlayer.unMute();
           }
@@ -1869,7 +1872,7 @@
       }).catch(() => {});
 
       const unlockAutoplay = () => {
-        if (!playlist.length) return;
+        if (!playlist.length || ytModeActive) return;
         const targetIdx = (musicState && typeof musicState.trackIdx === 'number')
           ? ((musicState.trackIdx % playlist.length) + playlist.length) % playlist.length
           : (currentTrackIdx || 0);
@@ -1883,6 +1886,11 @@
           ? Math.max(0, (Date.now() - Number(musicState.startedAt)) / 1000)
           : Math.max(0, Number(musicState?.pausedAt) || 0);
 
+        bgAudio.muted = false;
+        deckA.muted = false;
+        deckB.muted = false;
+        bgAudio.volume = TARGET_BG_VOL;
+
         const playPromise = bgAudio.play();
         if (playPromise && typeof playPromise.then === 'function') {
           playPromise.then(() => {
@@ -1894,6 +1902,8 @@
               }
             }
             document.getElementById('admPlayToggle').textContent = 'Pause';
+            document.getElementById('mpVolIcon')?.classList.remove('hidden');
+            document.getElementById('mpMuteIcon')?.classList.add('hidden');
             renderPlaylist();
             window.removeEventListener('pointerdown', unlockAutoplay);
             window.removeEventListener('touchstart', unlockAutoplay);
@@ -1902,6 +1912,16 @@
           }).catch(() => {});
         }
       };
+      if (playlist.length) {
+        bgAudio.src = playlist[currentTrackIdx || 0].url;
+        bgAudio.volume = TARGET_BG_VOL;
+        bgAudio.play().then(() => {
+          document.getElementById('admPlayToggle').textContent = 'Pause';
+          renderPlaylist();
+        }).catch(() => {
+          // Browser blocked unmuted autoplay; unlock seamlessly on first user interaction
+        });
+      }
       window.addEventListener('pointerdown', unlockAutoplay);
       window.addEventListener('touchstart', unlockAutoplay, { passive: true });
       window.addEventListener('click', unlockAutoplay);
