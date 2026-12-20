@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#080d19">
   <meta name="description" content="GameVault — a curated, ad-free game library with search, favorites, galleries and direct download mirrors.">
   <title>GameVault — Curated Ad-Free Direct Downloads</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <!-- Colorful GV Monogram Tab Logo (Favicon) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='gvText' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='50%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%23f43f5e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230b1221'/%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='none' stroke='url(%23gvText)' stroke-width='2.5' stroke-opacity='0.6'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,Segoe UI,Arial,sans-serif' font-size='27' font-weight='900' font-style='italic' letter-spacing='-2' fill='url(%23gvText)'%3EGV%3C/text%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1089,47 +1090,142 @@
         <button id="adminLockBtn" type="button" class="px-4 py-2 rounded-xl border text-xs font-semibold text-rose-400 border-rose-500/30">Lock Vault</button>
       </div>
       <div id="adminList" class="space-y-2"></div>
+
+      <!-- Admin-Only Background Music Playlist Manager -->
+      <div class="pt-5 border-t space-y-3" style="border-color: var(--border-hairline);">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h4 class="font-display font-bold text-sm">Background Music Playlist</h4>
+            <p class="text-[11px]" style="color: var(--text-muted);">Admin-only controls. Supports YouTube links, direct audio URLs, or uploaded files.</p>
+          </div>
+          <span id="admMusicStatus" class="text-[10px] font-mono px-2 py-1 rounded-full bg-accent-soft text-accent">Stopped</span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="flex flex-wrap items-center gap-2 p-3 rounded-2xl border" style="background: var(--input-bg); border-color: var(--border-hairline);">
+          <button id="admMusicPrev" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-semibold" style="border-color: var(--border-strong);">Prev</button>
+          <button id="admMusicPlay" type="button" class="accent-btn px-4 py-1.5 rounded-xl text-xs font-bold">Play</button>
+          <button id="admMusicNext" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-semibold" style="border-color: var(--border-strong);">Next</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <span class="text-[11px]" style="color: var(--text-muted);">Vol</span>
+            <input id="admMusicVol" type="range" min="0" max="100" value="45" class="w-20 accent-emerald-500">
+          </div>
+        </div>
+
+        <!-- Add Track Form (YouTube URL, Direct Audio URL, or File Upload) -->
+        <form id="admAddTrackForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="admTrackTitle" type="text" placeholder="Track title (optional)" class="sm:col-span-4 px-3 py-2 rounded-xl border text-xs outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
+          <input id="admTrackUrl" type="text" placeholder="./music/song1.mp3 or full .mp3 / YT link" class="sm:col-span-6 px-3 py-2 rounded-xl border text-xs outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
+          <button type="submit" class="sm:col-span-2 accent-btn py-2 rounded-xl text-xs font-bold">+ Add</button>
+        </form>
+        <!-- One-Click GitHub Folder Sync -->
+        <form id="admGhSyncForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="admGhFolderUrl" type="url" placeholder="Paste GitHub folder URL (e.g. https://github.com/user/gamevault/tree/main/music)" class="sm:col-span-9 px-3 py-2 rounded-xl border text-xs outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
+          <button id="admGhSyncBtn" type="submit" class="sm:col-span-3 px-3 py-2 rounded-xl border text-xs font-bold text-accent bg-accent-soft hover:brightness-110 transition" style="border-color: var(--border-glow);">Sync Folder</button>
+        </form>
+        <div class="flex items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-semibold cursor-pointer hover:bg-white/5 transition" style="border-color: var(--border-strong); color: var(--text-secondary);">
+            <span>Upload MP3 / Audio File</span>
+            <input id="admTrackFile" type="file" accept="audio/*" class="hidden">
+          </label>
+          <span class="text-[10px]" style="color: var(--text-muted);">Paste a GitHub folder URL above to import all songs at once.</span>
+        </div>
+
+        <!-- Playlist Queue -->
+        <div id="admPlaylistList" class="space-y-1.5 max-h-44 overflow-y-auto no-scrollbar"></div>
+      </div>
     </div>
   </div>
 
   <!-- Add / Edit Game Form Modal -->
   <div id="formModal" class="modal-backdrop fixed inset-0 z-[65] bg-slate-950/75 flex items-center justify-center p-4">
-    <div class="modal-panel w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar p-6">
+    <div class="modal-panel w-full max-w-2xl max-h-[90vh] overflow-y-auto no-scrollbar p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 id="formTitle" class="font-display font-extrabold text-xl">Add Game</h3>
         <button id="formCloseBtn" type="button" class="card-icon-btn" aria-label="Close">✕</button>
       </div>
-      <form id="gameForm" class="space-y-3.5 text-xs">
+      <form id="gameForm" class="space-y-4 text-xs">
         <input id="fId" type="hidden">
+
+        <div class="flex flex-col sm:flex-row gap-4">
+          <!-- Live Cover Preview -->
+          <div class="w-28 sm:w-32 shrink-0">
+            <div class="text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Cover Preview</div>
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden border flex items-center justify-center bg-accent-soft" style="border-color: var(--border-strong);">
+              <img id="fCoverPreview" src="" alt="" class="hidden w-full h-full object-cover">
+              <span id="fCoverEmpty" class="text-[10px] font-medium text-accent text-center px-2">Live Preview</span>
+            </div>
+          </div>
+
+          <div class="flex-1 space-y-3">
+            <div>
+              <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Title *</label>
+              <input id="fTitle" required class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Category</label>
+                <select id="fCategory" class="w-full px-3 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
+                  <option>Action</option><option>Horror</option><option>Co-op</option><option>Adventure</option><option>Racing</option><option>Simulation</option><option>Indie</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Size (e.g. 6.97 gb)</label>
+                <input id="fSize" class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Version</label>
+              <input id="fVersion" placeholder="v1.0" class="w-full px-3.5 py-2.5 rounded-xl border outline-none font-mono" style="background: var(--input-bg); border-color: var(--border-strong);">
+            </div>
+          </div>
+        </div>
+
+        <!-- Cover Image URL or Upload from PC -->
         <div>
-          <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Title</label>
-          <input id="fTitle" required class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block font-semibold" style="color: var(--text-secondary);">Cover Image URL or Upload</label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-accent-soft text-accent cursor-pointer hover:brightness-110 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Upload from PC
+              <input id="fCoverFile" type="file" accept="image/*" class="hidden">
+            </label>
+          </div>
+          <input id="fCover" type="text" placeholder="https://... or click Upload from PC" class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Category</label>
-            <select id="fCategory" class="w-full px-3 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
-              <option>Action</option><option>Horror</option><option>Co-op</option><option>Adventure</option><option>Racing</option><option>Simulation</option><option>Indie</option>
-            </select>
+
+        <!-- Multi-File & Multi-Host Download Links -->
+        <div class="rounded-2xl p-3.5 border space-y-2.5" style="background: var(--input-bg); border-color: var(--border-hairline);">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <label class="block text-xs font-bold" style="color: var(--text-primary);">Download Buttons &amp; Links *</label>
+              <p class="text-[11px]" style="color: var(--text-muted);">Add 1, 2, or more files/mirrors and customize each button title.</p>
+            </div>
+            <button type="button" id="addDownloadRowBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-accent-soft text-accent hover:brightness-110 transition shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Add Link
+            </button>
           </div>
-          <div>
-            <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Size (e.g. 6.97 gb)</label>
-            <input id="fSize" class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
-          </div>
+          <div id="downloadLinksList" class="space-y-2"></div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Version</label>
-            <input id="fVersion" placeholder="v1.0" class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
+
+        <!-- Screenshots URLs or Upload from PC -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block font-semibold" style="color: var(--text-secondary);">Screenshots <span class="font-normal" style="color: var(--text-muted);">(one URL per line or upload)</span></label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-accent-soft text-accent cursor-pointer hover:brightness-110 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Upload Screenshots
+              <input id="fScreenshotsFile" type="file" accept="image/*" multiple class="hidden">
+            </label>
           </div>
-          <div>
-            <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Cover Image URL</label>
-            <input id="fCover" class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
-          </div>
+          <textarea id="fScreenshots" rows="2" placeholder="https://...&#10;https://..." class="w-full px-3.5 py-2 rounded-xl border outline-none font-mono text-[11px]" style="background: var(--input-bg); border-color: var(--border-strong);"></textarea>
+          <div id="fShotsPreview" class="flex items-center gap-2 mt-2 overflow-x-auto no-scrollbar"></div>
         </div>
+
         <div>
           <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Description</label>
-          <textarea id="fDesc" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);"></textarea>
+          <textarea id="fDesc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);"></textarea>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -1140,24 +1236,6 @@
             <label class="block font-semibold mb-1" style="color: var(--text-secondary);">SHA-256 Checksum (optional)</label>
             <input id="fHash" placeholder="Optional verification hash" class="w-full px-3.5 py-2 rounded-xl border outline-none font-mono text-[11px]" style="background: var(--input-bg); border-color: var(--border-strong);">
           </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Button Label</label>
-            <input id="fLinkLabel" placeholder="coop" class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
-          </div>
-          <div>
-            <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Download URL</label>
-            <input id="fLinkUrl" class="w-full px-3.5 py-2.5 rounded-xl border outline-none" style="background: var(--input-bg); border-color: var(--border-strong);">
-          </div>
-        </div>
-        <div>
-          <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Extra Mirror Links (one per line: <code>label | url</code>)</label>
-          <textarea id="fExtraLinks" rows="2" placeholder="mirror 2 | https://..." class="w-full px-3.5 py-2 rounded-xl border outline-none font-mono text-[11px]" style="background: var(--input-bg); border-color: var(--border-strong);"></textarea>
-        </div>
-        <div>
-          <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Screenshots (one URL per line)</label>
-          <textarea id="fScreenshots" rows="2" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border outline-none font-mono text-[11px]" style="background: var(--input-bg); border-color: var(--border-strong);"></textarea>
         </div>
         <button type="submit" class="accent-btn w-full py-3 rounded-xl text-sm font-bold mt-2">Save Game</button>
       </form>
@@ -1180,10 +1258,16 @@
         </svg>
         <div class="absolute inset-0 flex items-center justify-center font-mono text-sm font-bold" id="dlPercentText">0%</div>
       </div>
-      <h3 id="dlGameTitle" class="font-display font-extrabold text-base truncate">Preparing Download</h3>
+      <h3 id="dlGameTitle" class="font-display font-extrabold text-lg truncate">Preparing Download</h3>
       <p id="dlStatusText" class="text-xs font-semibold mt-1 text-accent">Preparing link...</p>
-      <button id="dlCancelBtn" type="button" class="mt-4 px-5 py-2 rounded-2xl text-xs font-semibold border transition hover:bg-white/5" style="border-color: var(--border-strong); color: var(--text-secondary);">Cancel</button>
+      <button id="dlCancelBtn" type="button" class="mt-5 px-5 py-2 rounded-2xl text-xs font-semibold border transition hover:bg-white/5" style="border-color: var(--border-strong); color: var(--text-secondary);">Cancel</button>
     </div>
+  </div>
+
+  <!-- Hidden Audio & YouTube Background Engines -->
+  <audio id="gvAudioEngine" preload="auto" class="hidden"></audio>
+  <div id="gvYtHost" class="fixed bottom-0 right-0 w-[200px] h-[200px] opacity-[0.001] pointer-events-none z-[-1] overflow-hidden" aria-hidden="true">
+    <div id="gvYtPlayer"></div>
   </div>
 
   <script>
@@ -1191,7 +1275,9 @@
        GameVault App Logic
        ============================ */
     const FIREBASE_DB_URL = 'https://gamevault-e325b-default-rtdb.asia-southeast1.firebasedatabase.app/games.json';
+    const PLAYLIST_DB_URL = 'https://gamevault-e325b-default-rtdb.asia-southeast1.firebasedatabase.app/playlist.json';
     const STORAGE_KEY = 'gamevault_games_v2';
+    const PLAYLIST_KEY = 'gamevault_playlist_v1';
     const FAVS_KEY = 'gamevault_favs_v2';
     const VAULT_PIN = '6778';
     const CATEGORIES = ['All', 'Action', 'Horror', 'Co-op', 'Adventure', 'Racing', 'Simulation', 'Indie'];
@@ -1439,6 +1525,7 @@
     /* ---------- Render Games ---------- */
     let cardRevealObserver = null;
     function observeCards3D() {
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReducedMotion || !('IntersectionObserver' in window)) {
         document.querySelectorAll('.game-card.reveal-3d').forEach(c => c.classList.add('in-view'));
         return;
@@ -1586,75 +1673,99 @@
       } else {
         hashWrap.classList.add('hidden');
       }
-      document.getElementById('dFavBtn').classList.toggle('is-fav', favorites.has(id));
-      document.getElementById('dAdminRow').classList.toggle('hidden', !isAdmin);
 
       const links = normalizeLinks(g);
       document.getElementById('dLinks').innerHTML = links.length
-        ? links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-dl-launch="1" data-dl-title="${esc(g.title)}" data-dl-label="${esc(l.label || getHostName(l.url))}" class="accent-btn px-5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>${esc(l.label || getHostName(l.url))}</a>`).join('')
-        : '<span class="text-xs" style="color: var(--text-muted);">No links added yet.</span>';
+        ? links.map((d, idx) => `
+            <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-dl-launch="1" data-dl-title="${esc(g.title)}" data-dl-label="${esc(d.label || getHostName(d.url))}" class="${idx === 0 ? 'accent-btn' : 'border hover:bg-white/5'} px-4 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-2 transition" ${idx > 0 ? 'style="background: var(--input-bg); border-color: var(--border-strong); color: var(--text-primary);"' : ''}>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>${esc(d.label || getHostName(d.url))}</span>
+            </a>
+          `).join('')
+        : `<span class="text-xs" style="color: var(--text-muted);">No direct mirror links available.</span>`;
 
+      document.getElementById('dFavBtn').classList.toggle('is-fav', favorites.has(id));
+      document.getElementById('dAdminRow').classList.toggle('hidden', !isAdmin);
       updateGalleryView();
       document.getElementById('detailModal').classList.add('open');
       try {
-        history.replaceState(null, '', `#game=${encodeURIComponent(id)}`);
+        if (location.protocol !== 'blob:') history.replaceState(null, '', '#game=' + encodeURIComponent(id));
       } catch {}
     }
 
-    /* ---------- Spotlight Search ---------- */
-    function renderSpotlight(query = '') {
-      const q = query.trim().toLowerCase();
-      const hits = games.filter(g => !q || String(g.title || '').toLowerCase().includes(q) || String(g.category || '').toLowerCase().includes(q)).slice(0, 12);
-      const wrap = document.getElementById('spotlightResults');
-      if (!hits.length) {
-        wrap.innerHTML = `<p class="text-center text-xs py-8" style="color: var(--text-muted);">No matching games found.</p>`;
-        return;
+    /* ---------- Add / Edit Form Helpers ---------- */
+    function parseShotsInput(raw) {
+      return String(raw || '').split(/\n+/).flatMap(line => line.trim().startsWith('data:image/') ? [line.trim()] : line.split(',')).map(s => s.trim()).filter(Boolean);
+    }
+
+    function compressImageFile(file, maxWidth = 1100, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('Please select an image file'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateFormPreviews() {
+      const cover = document.getElementById('fCover').value.trim();
+      const img = document.getElementById('fCoverPreview');
+      const empty = document.getElementById('fCoverEmpty');
+      if (cover) {
+        img.src = cover; img.classList.remove('hidden'); empty.classList.add('hidden');
+      } else {
+        img.classList.add('hidden'); empty.classList.remove('hidden');
       }
-      wrap.innerHTML = hits.map(g => `
-        <button type="button" data-spot-id="${esc(g.id)}" class="w-full flex items-center gap-3 p-2.5 rounded-xl text-left hover:bg-white/5 transition">
-          <img src="${esc(g.cover || g.image || 'https://placehold.co/96x64/111b2e/94a3b8?text=GV')}" class="w-14 h-9 rounded-lg object-cover shrink-0" alt="">
-          <div class="min-w-0 flex-1">
-            <p class="text-xs font-bold truncate">${esc(g.title)}</p>
-            <p class="text-[11px]" style="color: var(--text-muted);">${esc(g.category || 'Game')} ${g.size ? '· ' + esc(g.size) : ''}</p>
-          </div>
-        </button>
+      const shots = parseShotsInput(document.getElementById('fScreenshots').value);
+      document.getElementById('fShotsPreview').innerHTML = shots.slice(0, 6).map(u => `
+        <img src="${esc(u)}" class="w-16 h-10 rounded-lg object-cover border shrink-0" style="border-color: var(--border-strong);">
       `).join('');
     }
 
-    /* ---------- Vault Safe & Admin ---------- */
-    function openSafeModal() {
-      if (isAdmin) {
-        renderAdminList();
-        document.getElementById('adminModal').classList.add('open');
-        return;
-      }
-      const modal = document.getElementById('safeModal');
-      const panel = document.getElementById('safePanel');
-      const inp = document.getElementById('safePinInput');
-      const dial = document.getElementById('safeDial');
-      panel.classList.remove('safe-shake');
-      dial.classList.remove('vault-dial-unlock');
-      dial.style.transform = '';
-      safeDialAngle = 0;
-      inp.value = '';
-      document.querySelectorAll('#dialTicksRing .dial-tick').forEach(t => t.classList.remove('lit'));
-      modal.classList.add('open');
-      setTimeout(() => inp.focus(), 60);
-    }
-
-    function renderAdminList() {
-      document.getElementById('adminList').innerHTML = games.map(g => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border" style="background: var(--input-bg); border-color: var(--border-hairline);">
-          <div class="min-w-0">
-            <p class="text-xs font-bold truncate">${esc(g.title)}</p>
-            <p class="text-[11px]" style="color: var(--text-muted);">${esc(g.category || 'Game')} · ${esc(g.size || '')}</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-adm-edit="${esc(g.id)}" class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold" style="border-color: var(--border-strong);">Edit</button>
-            <button type="button" data-adm-del="${esc(g.id)}" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-[11px] font-semibold">Del</button>
-          </div>
+    function createDownloadRow(label = '', url = '', idx = 0) {
+      const row = document.createElement('div');
+      row.className = 'dl-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center';
+      const isFirst = idx === 0;
+      const titlePlaceholder = isFirst ? 'Button 1 title (e.g. Part 1 - GoFile)' : (idx === 1 ? 'Button 2 title (e.g. Part 2 / MediaFire)' : `Button ${idx + 1} title`);
+      const urlPlaceholder = isFirst ? 'https://gofile.io/d/... or any download URL *' : 'Optional 2nd file or alternate website URL';
+      row.innerHTML = `
+        <div class="sm:col-span-5">
+          <input type="text" data-dl-field="label" value="${esc(label)}" placeholder="${titlePlaceholder}" class="w-full px-3 py-2 rounded-xl border text-xs font-medium outline-none" style="background: var(--bg-elevated); border-color: var(--border-strong);">
         </div>
-      `).join('');
+        <div class="${isFirst ? 'sm:col-span-7' : 'sm:col-span-6'}">
+          <input type="url" data-dl-field="url" value="${esc(url)}" ${isFirst ? 'required' : ''} placeholder="${urlPlaceholder}" class="w-full px-3 py-2 rounded-xl border text-xs outline-none" style="background: var(--bg-elevated); border-color: var(--border-strong);">
+        </div>
+        ${isFirst ? '' : `
+          <div class="sm:col-span-1 flex justify-end">
+            <button type="button" data-remove-dl="1" class="p-2 rounded-xl text-rose-400 border border-rose-500/20 bg-rose-500/5 hover:bg-rose-500/15 transition" title="Remove link">✕</button>
+          </div>
+        `}
+      `;
+      return row;
+    }
+
+    function renderDownloadRows(downloads = []) {
+      const list = document.getElementById('downloadLinksList');
+      list.innerHTML = '';
+      const rows = downloads.length ? [...downloads] : [];
+      while (rows.length < 2) rows.push({ label: '', url: '' });
+      rows.forEach((d, idx) => list.appendChild(createDownloadRow(d.label || '', d.url || '', idx)));
     }
 
     function openFormModal(game = null) {
@@ -1668,12 +1779,9 @@
       document.getElementById('fDesc').value = game?.desc || game?.description || '';
       document.getElementById('fNotes').value = game?.notes || '';
       document.getElementById('fHash').value = game?.hash || '';
-      const allLinks = normalizeLinks(game || {});
-      const primary = allLinks[0] || {};
-      document.getElementById('fLinkLabel').value = primary.label || 'coop';
-      document.getElementById('fLinkUrl').value = primary.url || '';
-      document.getElementById('fExtraLinks').value = allLinks.slice(1).map(l => `${l.label || 'mirror'} | ${l.url}`).join('\n');
+      renderDownloadRows(game ? normalizeLinks(game) : []);
       document.getElementById('fScreenshots').value = Array.isArray(game?.screenshots) ? game.screenshots.join('\n') : '';
+      updateFormPreviews();
       document.getElementById('formModal').classList.add('open');
     }
 
@@ -1702,78 +1810,6 @@
     renderCategories();
     renderGames();
     syncGamesFromCloud();
-
-    // Scroll Elevation, Back-to-Top, & Parallax
-    let scrollRaf = 0;
-    const scrollProgressEl = document.getElementById('scrollProgress');
-    const heroStage3d = document.getElementById('heroStage3d');
-    const ambientBg3d = document.getElementById('ambientBg3d');
-    const siteHeader = document.querySelector('header');
-    const backToTopBtn = document.getElementById('backToTopBtn');
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.addEventListener('scroll', () => {
-      if (scrollRaf) return;
-      scrollRaf = requestAnimationFrame(() => {
-        scrollRaf = 0;
-        const h = document.documentElement;
-        const y = window.scrollY;
-        const ratio = Math.min(1, Math.max(0, y / Math.max(1, h.scrollHeight - h.clientHeight)));
-        if (scrollProgressEl) scrollProgressEl.style.transform = `scaleX(${ratio})`;
-        if (siteHeader) siteHeader.classList.toggle('is-scrolled', y > 24);
-        if (backToTopBtn) backToTopBtn.classList.toggle('visible', y > 400);
-        if (!prefersReducedMotion) {
-          if (ambientBg3d) ambientBg3d.style.setProperty('--bg-py', `${Math.min(72, y * -0.06).toFixed(1)}px`);
-          if (heroStage3d && window.innerWidth >= 768) {
-            const t = Math.min(1, y / 340);
-            heroStage3d.style.setProperty('--rx', `${(t * 14).toFixed(2)}deg`);
-            heroStage3d.style.setProperty('--ty', `${(-t * 18).toFixed(1)}px`);
-            heroStage3d.style.setProperty('--tz', `${(-t * 36).toFixed(1)}px`);
-          }
-        }
-      });
-    }, { passive: true });
-
-    backToTopBtn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-    document.getElementById('inlineResetBtn')?.addEventListener('click', resetAllFilters);
-    document.getElementById('emptyClearBtn')?.addEventListener('click', resetAllFilters);
-    window.addEventListener('resize', positionCatIndicator);
-
-    // Card Clicks (Download, Share, Favorite, Launch Details)
-    const containerEl = document.getElementById('gamesContainer');
-    containerEl.addEventListener('click', e => {
-      if (e.target.closest('[data-dl-stop]')) return;
-      const shareBtn = e.target.closest('[data-share-id]');
-      if (shareBtn) {
-        e.stopPropagation();
-        copyText(`${location.origin}${location.pathname}#game=${encodeURIComponent(shareBtn.dataset.shareId)}`);
-        return;
-      }
-      const favBtn = e.target.closest('[data-fav-id]');
-      if (favBtn) {
-        e.stopPropagation();
-        const id = favBtn.dataset.favId;
-        if (favorites.has(id)) favorites.delete(id);
-        else favorites.add(id);
-        saveFavs();
-        renderGames();
-        return;
-      }
-      const card = e.target.closest('.game-card');
-      if (card) {
-        const sw = document.createElement('span');
-        sw.className = 'tap-shockwave';
-        sw.style.left = `${e.clientX}px`;
-        sw.style.top = `${e.clientY}px`;
-        document.body.appendChild(sw);
-        setTimeout(() => sw.remove(), 460);
-        card.classList.add('card-tapped');
-        const targetId = card.dataset.id;
-        setTimeout(() => {
-          card.classList.remove('card-tapped');
-          openDetail(targetId, card);
-        }, 120);
-      }
-    });
 
     // Category, Favorites, Sort, View Toggle
     document.getElementById('categoryBar').addEventListener('click', e => {
@@ -1826,11 +1862,11 @@
     document.getElementById('dShareBtn').addEventListener('click', () => {
       if (activeGameId) copyText(`${location.origin}${location.pathname}#game=${encodeURIComponent(activeGameId)}`);
     });
-    document.getElementById('dCopyHashBtn').addEventListener('click', () => {
+    document.getElementById('dCopyHashBtn')?.addEventListener('click', () => {
       const g = games.find(x => x.id === activeGameId);
       if (g?.hash) copyText(g.hash);
     });
-    document.getElementById('dlCancelBtn').addEventListener('click', () => {
+    document.getElementById('dlCancelBtn')?.addEventListener('click', () => {
       dlAborted = true;
       if (dlRafId) cancelAnimationFrame(dlRafId);
       document.getElementById('downloadModal').classList.remove('open');
@@ -1860,6 +1896,19 @@
     document.getElementById('adminResetBtn').addEventListener('click', () => {
       syncGamesFromCloud();
       showToast('Cloud sync triggered', 'Reloading live library', 'info');
+    });
+    document.getElementById('adminAddBtn')?.addEventListener('click', () => {
+      closeModal('adminModal');
+      openFormModal();
+    });
+    document.getElementById('adminCloseBtn')?.addEventListener('click', () => closeModal('adminModal'));
+    document.getElementById('adminModal')?.addEventListener('click', e => {
+      if (e.target.id === 'adminModal') closeModal('adminModal');
+    });
+    document.getElementById('adminLockBtn')?.addEventListener('click', () => {
+      isAdmin = false;
+      closeModal('adminModal');
+      showToast('Vault locked', 'Admin controls hidden', 'warn');
     });
     document.getElementById('dEditBtn').addEventListener('click', () => {
       const g = games.find(x => x.id === activeGameId);
@@ -1892,7 +1941,40 @@
     });
 
     // Vault Safe Trigger & Dial Feedback
+    function openSafeModal() {
+      const modal = document.getElementById('safeModal');
+      const panel = document.getElementById('safePanel');
+      const dial = document.getElementById('safeDial');
+      const inp = document.getElementById('safePinInput');
+      if (!modal || !panel || !inp) return;
+      panel.classList.remove('safe-shake');
+      dial?.classList.remove('vault-dial-unlock');
+      document.querySelectorAll('#dialTicksRing .dial-tick').forEach(t => t.classList.remove('lit'));
+      inp.value = '';
+      modal.classList.add('open');
+      setTimeout(() => inp.focus(), 60);
+    }
+
+    function renderAdminList() {
+      const list = document.getElementById('adminList');
+      if (!list) return;
+      list.innerHTML = games.map(g => `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl border" style="background: var(--input-bg); border-color: var(--border-hairline);">
+          <div class="min-w-0">
+            <p class="text-xs font-bold truncate">${esc(g.title)}</p>
+            <p class="text-[10px]" style="color: var(--text-muted);">${esc(g.category || 'Game')} · ${esc(g.size || 'Direct')}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-adm-edit="${esc(g.id)}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold" style="border-color: var(--border-strong);">Edit</button>
+            <button type="button" data-adm-del="${esc(g.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[11px] font-semibold">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
     document.getElementById('vaultBtn').addEventListener('click', openSafeModal);
+    document.getElementById('safeCloseBtn')?.addEventListener('click', () => closeModal('safeModal'));
+    document.getElementById('safeModal')?.addEventListener('click', e => { if (e.target.id === 'safeModal') closeModal('safeModal'); });
     document.getElementById('brand-logo').addEventListener('click', () => {
       logoClickCount++;
       clearTimeout(logoClickTimer);
@@ -1931,71 +2013,71 @@
         showToast('Incorrect PIN', 'Please try again', 'warn');
       }
     });
-    document.getElementById('safeCloseBtn').addEventListener('click', () => closeModal('safeModal'));
+    // Save Game Form & Dynamic Upload/Preview Wiring
+    document.getElementById('formCloseBtn').addEventListener('click', () => closeModal('formModal'));
+    document.getElementById('addDownloadRowBtn').addEventListener('click', () => {
+      const list = document.getElementById('downloadLinksList');
+      list.appendChild(createDownloadRow('', '', list.children.length));
+    });
+    document.getElementById('downloadLinksList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-remove-dl]');
+      if (!btn) return;
+      const list = document.getElementById('downloadLinksList');
+      if (list.children.length > 1) btn.closest('.dl-row')?.remove();
+    });
+    document.getElementById('fCover').addEventListener('input', updateFormPreviews);
+    document.getElementById('fScreenshots').addEventListener('input', updateFormPreviews);
 
-    // Admin Modal Actions
-    document.getElementById('adminCloseBtn').addEventListener('click', () => closeModal('adminModal'));
-    document.getElementById('adminAddBtn').addEventListener('click', () => openFormModal());
-    document.getElementById('adminLockBtn').addEventListener('click', () => {
-      isAdmin = false;
-      closeModal('adminModal');
-      showToast('Vault locked', 'Admin controls hidden', 'info');
-    });
-    document.getElementById('adminExportBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(games, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'gamevault-library.json';
-      a.click();
-    });
-    document.getElementById('adminImportInput').addEventListener('change', e => {
+    document.getElementById('fCoverFile').addEventListener('change', async e => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '[]'));
-          if (!Array.isArray(parsed)) throw new Error('Invalid JSON');
-          games = parsed;
-          saveGames();
-          renderCategories();
-          renderGames();
-          renderAdminList();
-          showToast('Library imported', `${games.length} games loaded`, 'success');
-        } catch {
-          showToast('Import failed', 'Please choose a valid JSON backup', 'warn');
-        }
-      };
-      reader.readAsText(file);
+      try {
+        const dataUrl = await compressImageFile(file, 900, 0.8);
+        document.getElementById('fCover').value = dataUrl;
+        updateFormPreviews();
+        showToast('Cover uploaded', file.name, 'success');
+      } catch {
+        showToast('Upload failed', 'Could not read image file', 'warn');
+      }
       e.target.value = '';
     });
 
-    // Save Game Form
-    document.getElementById('formCloseBtn').addEventListener('click', () => closeModal('formModal'));
+    document.getElementById('fScreenshotsFile').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      try {
+        const urls = await Promise.all(files.map(f => compressImageFile(f, 1280, 0.76)));
+        const ta = document.getElementById('fScreenshots');
+        const existing = ta.value.trim();
+        ta.value = existing ? `${existing}\n${urls.join('\n')}` : urls.join('\n');
+        updateFormPreviews();
+        showToast(`${urls.length} screenshot${urls.length === 1 ? '' : 's'} added`, 'Compressed for fast loading', 'success');
+      } catch {
+        showToast('Upload failed', 'Could not read one or more images', 'warn');
+      }
+      e.target.value = '';
+    });
+
     document.getElementById('gameForm').addEventListener('submit', e => {
       e.preventDefault();
       const id = document.getElementById('fId').value || 'g_' + Date.now();
-      const links = [];
-      const primaryUrl = document.getElementById('fLinkUrl').value.trim();
-      if (primaryUrl) {
-        links.push({ label: document.getElementById('fLinkLabel').value.trim() || 'coop', url: primaryUrl });
+      const rawDownloads = Array.from(document.querySelectorAll('#downloadLinksList .dl-row'))
+        .map(row => ({
+          label: row.querySelector('[data-dl-field="label"]').value.trim(),
+          url: row.querySelector('[data-dl-field="url"]').value.trim()
+        }))
+        .filter(d => d.url);
+
+      if (!rawDownloads.length) {
+        showToast('Download URL required', 'Add at least one valid link', 'warn');
+        return;
       }
-      document.getElementById('fExtraLinks').value.split('\n').forEach(line => {
-        const clean = line.trim();
-        if (!clean) return;
-        const parts = clean.split('|');
-        if (parts.length >= 2) {
-          const label = parts[0].trim() || 'mirror';
-          const url = parts.slice(1).join('|').trim();
-          if (url) links.push({ label, url });
-        } else {
-          links.push({ label: 'mirror', url: clean });
-        }
-      });
-      const screenshots = document.getElementById('fScreenshots').value
-        .split('\n')
-        .map(s => s.trim())
-        .filter(Boolean);
+
+      const links = rawDownloads.map((d, idx) => ({
+        label: d.label || (rawDownloads.length > 1 ? `File ${idx + 1} (${getHostName(d.url)})` : getHostName(d.url)),
+        url: d.url
+      }));
+      const screenshots = parseShotsInput(document.getElementById('fScreenshots').value);
       const entry = {
         id,
         title: document.getElementById('fTitle').value.trim(),
@@ -2030,6 +2112,257 @@
       if (e.shiftKey && e.key.toLowerCase() === 'a' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) { e.preventDefault(); openSafeModal(); }
       if (e.key === 'Escape') ['lightboxModal', 'formModal', 'safeModal', 'adminModal', 'detailModal', 'spotlightModal'].forEach(closeModal);
     });
+
+    /* ---------- Admin-Only Background Music Engine (YouTube + Direct Audio + Upload) ---------- */
+    let playlist = [];
+    let currentTrackIdx = 0;
+    let musicPlaying = false;
+    let musicVol = 45;
+    let ytApiLoaded = false;
+    let ytPlayer = null;
+    let ytReady = false;
+    let pendingYtId = null;
+    const audioEl = document.getElementById('gvAudioEngine');
+    audioEl.volume = musicVol / 100;
+
+    function extractYtId(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function loadYtApi() {
+      if (ytApiLoaded) return;
+      ytApiLoaded = true;
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('gvYtPlayer', {
+        height: '200',
+        width: '200',
+        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, origin: location.origin },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            ytPlayer.unMute();
+            ytPlayer.setVolume(musicVol);
+            if (pendingYtId) {
+              ytPlayer.loadVideoById(pendingYtId);
+              ytPlayer.playVideo();
+              pendingYtId = null;
+            }
+          },
+          onStateChange: e => {
+            if (e.data === YT.PlayerState.ENDED) nextTrack();
+          },
+          onError: err => {
+            // 101 / 150 means the uploader disabled embedded playback on external sites
+            if (err && (err.data === 101 || err.data === 150)) {
+              showToast('YouTube blocked embed', 'This video disables playback on external sites. Try a different upload or MP3 link.', 'warn');
+            }
+            if (playlist.length > 1) nextTrack();
+          }
+        }
+      });
+    };
+
+    function savePlaylist() {
+      try { localStorage.setItem(PLAYLIST_KEY, JSON.stringify(playlist)); } catch {}
+      fetch(PLAYLIST_DB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(playlist)
+      }).catch(() => {});
+    }
+
+    function loadPlaylist() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PLAYLIST_KEY) || '[]');
+        if (Array.isArray(saved)) playlist = saved;
+      } catch {}
+      renderAdminPlaylist();
+      fetch(PLAYLIST_DB_URL, { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (Array.isArray(data)) {
+            playlist = data;
+            try { localStorage.setItem(PLAYLIST_KEY, JSON.stringify(playlist)); } catch {}
+            renderAdminPlaylist();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function updateMusicUI() {
+      const statusEl = document.getElementById('admMusicStatus');
+      const playBtn = document.getElementById('admMusicPlay');
+      if (!statusEl || !playBtn) return;
+      if (!playlist.length) {
+        statusEl.textContent = 'Empty';
+        playBtn.textContent = 'Play';
+        return;
+      }
+      const tr = playlist[currentTrackIdx] || playlist[0];
+      statusEl.textContent = musicPlaying ? `Playing: ${tr.title}` : 'Paused';
+      playBtn.textContent = musicPlaying ? 'Pause' : 'Play';
+    }
+
+    function playTrack(idx) {
+      if (!playlist.length) return;
+      currentTrackIdx = ((idx % playlist.length) + playlist.length) % playlist.length;
+      const tr = playlist[currentTrackIdx];
+      musicPlaying = true;
+      const ytId = extractYtId(tr.url);
+      if (ytId) {
+        audioEl.pause();
+        loadYtApi();
+        if (ytReady && ytPlayer) {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(musicVol);
+          ytPlayer.loadVideoById(ytId);
+          ytPlayer.playVideo();
+        } else {
+          pendingYtId = ytId;
+        }
+      } else {
+        if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+        audioEl.src = tr.url;
+        audioEl.volume = musicVol / 100;
+        audioEl.play().catch(() => {});
+      }
+      updateMusicUI();
+      renderAdminPlaylist();
+    }
+
+    function toggleMusic() {
+      if (!playlist.length) {
+        showToast('Playlist is empty', 'Add a YouTube link or audio file first', 'warn');
+        return;
+      }
+      if (musicPlaying) {
+        musicPlaying = false;
+        audioEl.pause();
+        if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+        updateMusicUI();
+      } else {
+        playTrack(currentTrackIdx);
+      }
+    }
+
+    function nextTrack() { if (playlist.length) playTrack(currentTrackIdx + 1); }
+    function prevTrack() { if (playlist.length) playTrack(currentTrackIdx - 1); }
+
+    audioEl.addEventListener('ended', nextTrack);
+    audioEl.addEventListener('error', nextTrack);
+
+    function renderAdminPlaylist() {
+      const box = document.getElementById('admPlaylistList');
+      if (!box) return;
+      if (!playlist.length) {
+        box.innerHTML = `<p class="text-[11px] py-2 text-center" style="color: var(--text-muted);">No tracks added yet.</p>`;
+        updateMusicUI();
+        return;
+      }
+      box.innerHTML = playlist.map((t, i) => {
+        const isYt = Boolean(extractYtId(t.url));
+        const active = i === currentTrackIdx && musicPlaying;
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs" style="background: var(--input-bg); border-color: ${active ? 'var(--accent)' : 'var(--border-hairline)'};">
+            <button type="button" data-trk-play="${i}" class="min-w-0 flex-1 text-left truncate font-semibold">
+              <span class="font-mono text-[10px] mr-1.5 px-1.5 py-0.5 rounded bg-accent-soft text-accent">${isYt ? 'YT' : 'AUDIO'}</span>
+              ${esc(t.title)}
+            </button>
+            <button type="button" data-trk-del="${i}" class="text-rose-400 text-[11px] font-bold px-2 py-0.5 rounded hover:bg-rose-500/15">✕</button>
+          </div>
+        `;
+      }).join('');
+      updateMusicUI();
+    }
+
+    document.getElementById('admMusicPlay')?.addEventListener('click', toggleMusic);
+    document.getElementById('admMusicNext')?.addEventListener('click', nextTrack);
+    document.getElementById('admMusicPrev')?.addEventListener('click', prevTrack);
+    document.getElementById('admMusicVol')?.addEventListener('input', e => {
+      musicVol = Number(e.target.value);
+      audioEl.volume = musicVol / 100;
+      if (ytReady && ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(musicVol);
+    });
+
+    document.getElementById('admAddTrackForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      let url = document.getElementById('admTrackUrl').value.trim();
+      if (!url) return;
+      // Allow clean GitHub relative paths like "music/song1.mp3" or "./music/song1.mp3"
+      if (!/^https?:\/\//i.test(url) && !/^data:/i.test(url) && !url.startsWith('./') && !url.startsWith('/')) {
+        url = './' + url;
+      }
+      const ytId = extractYtId(url);
+      const fallbackName = url.split('/').pop()?.replace(/\.[^.]+$/, '') || `Track ${playlist.length + 1}`;
+      const title = document.getElementById('admTrackTitle').value.trim() || (ytId ? `YouTube Track (${ytId})` : fallbackName);
+      playlist.push({ title, url });
+      document.getElementById('admTrackTitle').value = '';
+      document.getElementById('admTrackUrl').value = '';
+      savePlaylist();
+      renderAdminPlaylist();
+      showToast('Track added', title, 'success');
+    });
+
+    // One-Click GitHub Folder Sync via GitHub Contents API
+    document.getElementById('admGhSyncForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const rawUrl = document.getElementById('admGhFolderUrl').value.trim();
+      const m = rawUrl.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/tree\/([^/]+)(?:\/(.*))?$/i);
+      if (!m) {
+        showToast('Invalid folder URL', 'Use format: https://github.com/user/repo/tree/main/music', 'warn');
+        return;
+      }
+      const [, owner, repo, branch, folderPath = ''] = m;
+      const cleanPath = folderPath.replace(/\/+$/, '');
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanPath}?ref=${encodeURIComponent(branch)}`;
+      const btn = document.getElementById('admGhSyncBtn');
+      const oldText = btn.textContent;
+      btn.textContent = 'Syncing...';
+      btn.disabled = true;
+      try {
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const files = await res.json();
+        if (!Array.isArray(files)) throw new Error('Not a folder');
+        const audioFiles = files.filter(f => f.type === 'file' && /\.(mp3|wav|ogg|m4a|flac|webm)$/i.test(f.name) && f.download_url);
+        if (!audioFiles.length) {
+          showToast('No audio found', 'No .mp3/.wav/.ogg files in that folder', 'warn');
+          return;
+        }
+        const existingUrls = new Set(playlist.map(t => t.url));
+        let added = 0;
+        audioFiles.forEach(f => {
+          if (existingUrls.has(f.download_url)) return;
+          const title = decodeURIComponent(f.name).replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+          playlist.push({ title, url: f.download_url });
+          added++;
+        });
+        savePlaylist();
+        renderAdminPlaylist();
+        showToast('Folder synced', `${added} new track${added === 1 ? '' : 's'} added`, 'success');
+      } catch {
+        showToast('Sync failed', 'Make sure the GitHub repo is public and the URL is right', 'warn');
+      } finally {
+        btn.textContent = oldText;
+        btn.disabled = false;
+      }
+    });
+
+    // Auto-start playlist on first visitor interaction (required by browser autoplay policy)
+    let autoStarted = false;
+    const autoStartMusic = () => {
+      if (autoStarted || !playlist.length || musicPlaying) return;
+      autoStarted = true;
+      playTrack(0);
+    };
+    document.addEventListener('pointerdown', autoStartMusic, { once: true });
+    loadPlaylist();
   </script>
 </body>
 </html>
