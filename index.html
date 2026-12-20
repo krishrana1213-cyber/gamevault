@@ -266,6 +266,78 @@
       50%      { transform: translate3d(26px, -24px, 30px) rotateX(70deg) rotateZ(225deg); }
     }
 
+    /* Floating Ambient Particles / Starfield */
+    .gv-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .gv-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+      opacity: 0;
+      animation: particleDrift var(--dur, 14s) ease-in-out var(--delay, 0s) infinite;
+    }
+    @keyframes particleDrift {
+      0%   { transform: translate3d(0, 12px, 0) scale(0.7); opacity: 0; }
+      25%  { opacity: var(--op, 0.55); }
+      75%  { opacity: var(--op, 0.55); }
+      100% { transform: translate3d(var(--dx, 18px), -68px, 0) scale(1.1); opacity: 0; }
+    }
+
+    /* Floating Now-Playing Mini-Player Pill */
+    #miniPlayer {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: min(280px, calc(100vw - 32px));
+      padding: 8px 10px 8px 12px;
+      border-radius: 9999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.65);
+      transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.2s ease;
+    }
+    #miniPlayer:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+    }
+    #miniPlayer.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+    }
+    .mp-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .mp-eq span {
+      width: 3px;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      height: 4px;
+      transition: height 0.2s ease;
+    }
+    #miniPlayer.is-playing .mp-eq span:nth-child(1) { animation: mpBar 0.9s ease-in-out infinite; }
+    #miniPlayer.is-playing .mp-eq span:nth-child(2) { animation: mpBar 0.7s ease-in-out 0.18s infinite; }
+    #miniPlayer.is-playing .mp-eq span:nth-child(3) { animation: mpBar 1.05s ease-in-out 0.32s infinite; }
+    @keyframes mpBar {
+      0%, 100% { height: 4px; }
+      50%      { height: 14px; }
+    }
+
     #scrollProgress {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -472,6 +544,7 @@
       <span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
     <div class="gv-3d-diamond"></div>
+    <div class="gv-particles" id="gvParticles"></div>
   </div>
   <div id="scrollProgress"></div>
 
@@ -866,6 +939,24 @@
 
   <!-- Toast Stack -->
   <div id="toastStack" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2 w-[300px] max-w-[calc(100vw-2.5rem)] pointer-events-none"></div>
+
+  <!-- Floating Now-Playing Music Pill (Mini-Player) -->
+  <div id="miniPlayer" class="is-hidden" role="status" aria-live="polite">
+    <div class="mp-eq" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <span id="mpTitle" class="text-[11px] font-semibold truncate flex-1" style="color: var(--text-primary);">Now Playing</span>
+    <button id="mpMuteBtn" type="button" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 border transition hover:scale-105" style="background: var(--input-bg); border-color: var(--border-hairline); color: var(--accent);" title="Mute / Unmute" aria-label="Mute or unmute background music">
+      <svg id="mpVolIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/>
+      </svg>
+      <svg id="mpMuteIcon" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+      </svg>
+    </button>
+  </div>
 
   <script>
     const VAULT_PIN = '6778';
@@ -1320,6 +1411,18 @@
     function renderPlaylist() {
       const box = document.getElementById('admPlaylistList');
       const now = document.getElementById('admNowPlaying');
+      const mp = document.getElementById('miniPlayer');
+      const mpTitle = document.getElementById('mpTitle');
+      if (mp && mpTitle) {
+        if (playlist.length) {
+          mp.classList.remove('is-hidden');
+          const curTitle = playlist[currentTrackIdx]?.title || 'Background Music';
+          mpTitle.textContent = curTitle;
+          mp.classList.toggle('is-playing', !bgAudio.paused && !bgAudio.muted);
+        } else {
+          mp.classList.add('is-hidden');
+        }
+      }
       if (!box) return;
       if (!playlist.length) {
         box.innerHTML = `<p class="text-[11px] opacity-60">No tracks synced yet.</p>`;
@@ -1414,7 +1517,35 @@
     }
 
     /* Wire Up Events */
+    function initParticles() {
+      const host = document.getElementById('gvParticles');
+      if (!host) return;
+      const count = 18;
+      host.innerHTML = Array.from({ length: count }, (_, i) => {
+        const size = (2 + (i % 3) * 1.3).toFixed(1);
+        const left = ((i * 37) % 96) + 2;
+        const top = ((i * 53) % 92) + 4;
+        const dur = (11 + (i % 6) * 2.4).toFixed(1);
+        const delay = (-i * 1.3).toFixed(1);
+        const dx = ((i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 6)) + 'px';
+        const op = (0.28 + (i % 4) * 0.11).toFixed(2);
+        return `<span class="gv-particle" style="width:${size}px;height:${size}px;left:${left}%;top:${top}%;--dur:${dur}s;--delay:${delay}s;--dx:${dx};--op:${op};"></span>`;
+      }).join('');
+    }
+
     function initApp() {
+      initParticles();
+      const mpMuteBtn = document.getElementById('mpMuteBtn');
+      if (mpMuteBtn) {
+        mpMuteBtn.addEventListener('click', () => {
+          const nextMuted = !(deckA.muted || deckB.muted);
+          deckA.muted = nextMuted;
+          deckB.muted = nextMuted;
+          document.getElementById('mpVolIcon').classList.toggle('hidden', nextMuted);
+          document.getElementById('mpMuteIcon').classList.toggle('hidden', !nextMuted);
+          document.getElementById('miniPlayer').classList.toggle('is-playing', !bgAudio.paused && !nextMuted);
+        });
+      }
       try { const t = localStorage.getItem(THEME_KEY); if (t) applyTheme(t, false); } catch {}
       try { const g = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); games = Array.isArray(g) && g.length ? g : [...SAMPLE_GAMES]; } catch { games = [...SAMPLE_GAMES]; }
       try { favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch {}
