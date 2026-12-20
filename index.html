@@ -876,7 +876,7 @@
     const SESSION_UNLOCK_KEY = 'gamevault_v5_unlocked';
     const FIREBASE_GAMES_URL = 'https://gamevault-e325b-default-rtdb.asia-southeast1.firebasedatabase.app/games.json';
     const FIREBASE_MUSIC_URL = 'https://gamevault-e325b-default-rtdb.asia-southeast1.firebasedatabase.app/music.json';
-
+    const FIREBASE_MUSIC_STATE_URL = 'https://gamevault-e325b-default-rtdb.asia-southeast1.firebasedatabase.app/music_state.json';
     const CATEGORIES = ['All', 'Action', 'RPG', 'Co-op', 'Indie', 'Horror', 'Racing', 'Strategy'];
     const CAT_ICONS = { All: '✦', Action: '⚡', RPG: '⚔', 'Co-op': '◈', Indie: '✿', Horror: '☾', Racing: '▸', Strategy: '❖' };
 
@@ -1066,71 +1066,132 @@
         r.onload = e => {
           const img = new Image();
           img.onload = () => {
-            const sc = Math.min(1, maxW / img.width), c = document.createElement('canvas');
-            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            res(c.toDataURL('image/jpeg', q));
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            res(canvas.toDataURL('image/jpeg', q));
           };
-          img.onerror = rej; img.src = e.target.result;
+          img.onerror = rej;
+          img.src = e.target.result;
         };
-        r.onerror = rej; r.readAsDataURL(file);
+        r.onerror = rej;
+        r.readAsDataURL(file);
       });
     }
+
     function updateFormPreviews() {
-      const c = document.getElementById('fCover').value.trim(), img = document.getElementById('fCoverPreview'), em = document.getElementById('fCoverEmpty');
-      if (c) { img.src = c; img.classList.remove('hidden'); em.classList.add('hidden'); } else { img.classList.add('hidden'); em.classList.remove('hidden'); }
-      document.getElementById('fShotsPreview').innerHTML = parseShots(document.getElementById('fScreenshots').value).slice(0,6).map(u => `<img src="${esc(u)}" class="w-16 h-10 rounded-lg object-cover border shrink-0" style="border-color:var(--border-hairline)">`).join('');
+      const cover = document.getElementById('fCover').value.trim();
+      const img = document.getElementById('fCoverPreview');
+      const empty = document.getElementById('fCoverEmpty');
+      if (cover) { img.src = cover; img.classList.remove('hidden'); empty.classList.add('hidden'); }
+      else { img.classList.add('hidden'); empty.classList.remove('hidden'); }
+      const shots = parseShots(document.getElementById('fScreenshots').value);
+      document.getElementById('fShotsPreview').innerHTML = shots.slice(0, 6).map(u => `<img src="${esc(u)}" class="w-16 h-10 rounded-lg object-cover border shrink-0" style="border-color:var(--border-hairline)">`).join('');
     }
-    function addDlRow(label = '', url = '', isFirst = false) {
+
+    function addDlRow(label = '', url = '', required = false) {
       const row = document.createElement('div');
-      row.className = 'dl-row flex gap-2 items-center';
-      row.innerHTML = `<input data-f="label" value="${esc(label)}" placeholder="Button title" class="w-1/3 px-3 py-2 rounded-xl border text-xs" style="background:var(--bg-elevated);border-color:var(--border-hairline)"><input data-f="url" type="url" value="${esc(url)}" ${isFirst?'required':''} placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl border text-xs" style="background:var(--bg-elevated);border-color:var(--border-hairline)">${isFirst?'':'<button type="button" data-rm="1" class="px-2.5 py-2 rounded-xl text-rose-400 border border-rose-500/30">✕</button>'}`;
+      row.className = 'dl-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center';
+      row.innerHTML = `<input data-f="label" type="text" value="${esc(label)}" placeholder="Button title (e.g. GoFile)" class="sm:col-span-5 px-3 py-2 rounded-xl border text-xs focus:outline-none" style="background:var(--bg-elevated);border-color:var(--border-hairline)"><input data-f="url" type="url" value="${esc(url)}" ${required ? 'required' : ''} placeholder="https://..." class="sm:col-span-6 px-3 py-2 rounded-xl border text-xs focus:outline-none" style="background:var(--bg-elevated);border-color:var(--border-hairline)">${required ? '' : '<button type="button" data-rm="1" class="sm:col-span-1 px-2 py-2 rounded-xl text-rose-400 border border-rose-500/30 text-xs">✕</button>'}`;
       document.getElementById('downloadLinksList').appendChild(row);
     }
-    function openForm(g = null) {
-      document.getElementById('formTitle').textContent = g ? 'Edit Game' : 'Add New Game';
-      document.getElementById('fId').value = g?.id || '';
-      document.getElementById('fTitle').value = g?.title || '';
-      document.getElementById('fCategory').value = g?.category || 'Action';
-      document.getElementById('fMode').value = g?.mode || 'Solo';
-      document.getElementById('fVersion').value = g?.version || '';
-      document.getElementById('fSize').value = g?.size || '';
-      document.getElementById('fCover').value = g?.cover || '';
-      document.getElementById('fScreenshots').value = (g?.screenshots || []).join('\n');
-      document.getElementById('fHash').value = g?.hash || '';
-      document.getElementById('fDesc').value = g?.desc || '';
-      document.getElementById('fNotes').value = g?.notes || '';
+
+    function openForm(game = null) {
+      document.getElementById('formTitle').textContent = game ? 'Edit Game' : 'Add New Game';
+      document.getElementById('fId').value = game?.id || '';
+      document.getElementById('fTitle').value = game?.title || '';
+      document.getElementById('fCategory').value = game?.category || 'Action';
+      document.getElementById('fMode').value = game?.mode || 'Solo';
+      document.getElementById('fVersion').value = game?.version || '';
+      document.getElementById('fSize').value = game?.size || '';
       document.getElementById('downloadLinksList').innerHTML = '';
-      const dls = g ? getDownloads(g) : [];
-      if (dls.length) dls.forEach((d,i) => addDlRow(d.label, d.url, i===0));
-      else { addDlRow('GoFile', '', true); addDlRow('Mirror', '', false); }
+      const dls = game ? getDownloads(game) : [];
+      if (dls.length) dls.forEach((d, i) => addDlRow(d.label, d.url, i === 0));
+      else { addDlRow('', '', true); addDlRow('', '', false); }
+      document.getElementById('fCover').value = game?.cover || '';
+      document.getElementById('fScreenshots').value = (game?.screenshots || []).join('\n');
+      document.getElementById('fHash').value = game?.hash || '';
+      document.getElementById('fDesc').value = game?.desc || '';
+      document.getElementById('fNotes').value = game?.notes || '';
       updateFormPreviews();
       document.getElementById('formModal').classList.add('open');
     }
 
-    /* Persistence */
     function saveGames() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(games)); } catch {}
       fetch(FIREBASE_GAMES_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(games) }).catch(() => {});
     }
-    function saveFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favorites])); } catch {} document.getElementById('favCount').textContent = favorites.size; }
-    function saveMusic() {
-      try { localStorage.setItem(MUSIC_KEY, JSON.stringify(playlist)); } catch {}
-      fetch(FIREBASE_MUSIC_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(playlist) }).catch(() => {});
+    function saveFavs() {
+      try { localStorage.setItem(FAV_KEY, JSON.stringify([...favorites])); } catch {}
     }
 
-    /* GitHub Folder Music Player */
+    /* GitHub Folder Music Player (Live Synced Across All Users) */
+    let musicState = { trackIdx: 0, startedAt: 0, pausedAt: 0, isPlaying: true };
+    let musicSyncLoaded = false;
+
+    function pushMusicState(nextState) {
+      musicState = { ...musicState, ...nextState };
+      fetch(FIREBASE_MUSIC_STATE_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(musicState)
+      }).catch(() => {});
+    }
+
+    function applyMusicState(state, autoStart = true) {
+      if (!playlist.length || !state) return;
+      musicState = state;
+      const idx = ((Number(state.trackIdx) || 0) % playlist.length + playlist.length) % playlist.length;
+      currentTrackIdx = idx;
+
+      const targetSrc = playlist[idx].url;
+      if (bgAudio.src !== targetSrc) {
+        bgAudio.src = targetSrc;
+      }
+
+      const seekTo = state.isPlaying && state.startedAt
+        ? Math.max(0, (Date.now() - Number(state.startedAt)) / 1000)
+        : Math.max(0, Number(state.pausedAt) || 0);
+
+      const doSeekAndPlay = () => {
+        if (bgAudio.duration && seekTo >= bgAudio.duration) {
+          bgAudio.currentTime = seekTo % bgAudio.duration;
+        } else if (seekTo > 0 && Math.abs(bgAudio.currentTime - seekTo) > 1.5) {
+          bgAudio.currentTime = seekTo;
+        }
+        if (state.isPlaying && autoStart) {
+          bgAudio.play().then(() => {
+            document.getElementById('admPlayToggle').textContent = 'Pause';
+          }).catch(() => {});
+        } else if (!state.isPlaying) {
+          bgAudio.pause();
+          document.getElementById('admPlayToggle').textContent = 'Play';
+        }
+      };
+
+      if (bgAudio.readyState >= 1) doSeekAndPlay();
+      else bgAudio.addEventListener('loadedmetadata', doSeekAndPlay, { once: true });
+
+      renderPlaylist();
+    }
+
     function renderPlaylist() {
       const box = document.getElementById('admPlaylistList');
       box.innerHTML = playlist.length ? playlist.map((t,i) => `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs" style="background:var(--bg-elevated);border-color:${i===currentTrackIdx?'var(--accent)':'var(--border-hairline)'}"><button data-trk-play="${i}" class="truncate text-left flex-1">${i===currentTrackIdx?'♪ ':''}${esc(t.title)}</button><button data-trk-del="${i}" class="text-rose-400 px-1.5">✕</button></div>`).join('') : `<p class="text-[11px] opacity-60">No tracks synced yet.</p>`;
       document.getElementById('admNowPlaying').textContent = playlist[currentTrackIdx] ? `Playing: ${playlist[currentTrackIdx].title}` : 'Stopped';
     }
-    function playTrack(idx) {
+    function playTrack(idx, broadcast = true) {
       if (!playlist.length) return;
       currentTrackIdx = ((idx % playlist.length) + playlist.length) % playlist.length;
       bgAudio.src = playlist[currentTrackIdx].url;
+      bgAudio.currentTime = 0;
       bgAudio.play().catch(() => {});
       document.getElementById('admPlayToggle').textContent = 'Pause';
+      if (broadcast) {
+        pushMusicState({ trackIdx: currentTrackIdx, startedAt: Date.now(), pausedAt: 0, isPlaying: true });
+      }
       renderPlaylist();
     }
 
@@ -1168,10 +1229,35 @@
       applyAdminUI(); renderCategories(); renderGames();
 
       fetch(FIREBASE_GAMES_URL, { cache: 'no-store' }).then(r => r.json()).then(d => { if (Array.isArray(d) && d.length) { games = d; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(games)); } catch {} renderGames(); } }).catch(() => {});
-      fetch(FIREBASE_MUSIC_URL, { cache: 'no-store' }).then(r => r.json()).then(d => { if (Array.isArray(d)) { playlist = d.filter(t => t && t.url && !t.url.includes('youtube')); try { localStorage.setItem(MUSIC_KEY, JSON.stringify(playlist)); } catch {} renderPlaylist(); } }).catch(() => {});
+      fetch(FIREBASE_MUSIC_URL, { cache: 'no-store' }).then(r => r.json()).then(d => {
+        if (Array.isArray(d)) {
+          playlist = d.filter(t => t && t.url && !t.url.includes('youtube'));
+          try { localStorage.setItem(MUSIC_KEY, JSON.stringify(playlist)); } catch {}
+          renderPlaylist();
+        }
+        return fetch(FIREBASE_MUSIC_STATE_URL, { cache: 'no-store' }).then(r => r.json());
+      }).then(state => {
+        musicSyncLoaded = true;
+        if (state && typeof state === 'object' && playlist.length) {
+          applyMusicState(state, true);
+        } else if (playlist.length) {
+          pushMusicState({ trackIdx: 0, startedAt: Date.now(), pausedAt: 0, isPlaying: true });
+          applyMusicState(musicState, true);
+        }
+      }).catch(() => {});
 
-      window.addEventListener('scroll', () => { const h = document.documentElement; document.getElementById('scrollProgress').style.transform = `scaleX(${Math.min(1, window.scrollY / Math.max(1, h.scrollHeight - h.clientHeight))})`; }, { passive: true });
-      document.getElementById('categoryBar').addEventListener('click', e => { const b = e.target.closest('button[data-cat]'); if (!b) return; activeCategory = b.dataset.cat; renderCategories(); renderGames(); });
+      const unlockAutoplay = () => {
+        if (!playlist.length) return;
+        if (musicState && musicState.isPlaying) {
+          applyMusicState(musicState, true);
+        } else if (!musicSyncLoaded && bgAudio.paused) {
+          playTrack(0, false);
+        }
+        window.removeEventListener('pointerdown', unlockAutoplay);
+        window.removeEventListener('keydown', unlockAutoplay);
+      };
+      window.addEventListener('pointerdown', unlockAutoplay, { once: true });
+      window.addEventListener('keydown', unlockAutoplay, { once: true });
       document.getElementById('favFilterBtn').addEventListener('click', () => { onlyFavorites = !onlyFavorites; document.getElementById('favFilterBtn').classList.toggle('accent-pill-active', onlyFavorites); renderGames(); });
       document.getElementById('sortSelect').addEventListener('change', e => { sortBy = e.target.value; renderGames(); });
       document.getElementById('emptyClearBtn').addEventListener('click', () => { activeCategory = 'All'; onlyFavorites = false; document.getElementById('favFilterBtn').classList.remove('accent-pill-active'); renderCategories(); renderGames(); });
@@ -1288,23 +1374,61 @@
         const m = raw.match(/github\.com\/([^/]+)\/([^/]+)\/tree\/([^/]+)\/(.+)/);
         if (!m) { showToast('Invalid GitHub folder URL', 'Use /tree/main/music', 'warn'); return; }
         try {
-          const res = await fetch(`https://api.github.com/repos/${m[1]}/${m[2]}/contents/${m[4]}?ref=${m[3]}`);
-          const items = await res.json();
-          const audio = (Array.isArray(items) ? items : []).filter(f => /\.(mp3|m4a|ogg|wav)$/i.test(f.name));
+          const [, owner, repo, branch, path] = m;
+          const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${branch}`);
+          const files = await res.json();
+          if (!Array.isArray(files)) throw new Error('Folder not found');
+          const audioFiles = files.filter(f => f.type === 'file' && /\.(mp3|m4a|ogg|wav)$/i.test(f.name));
+          if (!audioFiles.length) { showToast('No audio files found', 'Add .mp3 files first', 'warn'); return; }
+          const existingUrls = new Set(playlist.map(t => t.url));
           let added = 0;
-          audio.forEach(f => {
-            const url = f.download_url;
-            if (!playlist.some(t => t.url === url)) { playlist.push({ title: f.name.replace(/\.[^.]+$/,''), url }); added++; }
+          audioFiles.forEach(f => {
+            if (!existingUrls.has(f.download_url)) {
+              playlist.push({ title: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), url: f.download_url });
+              added++;
+            }
           });
-          saveMusic(); renderPlaylist();
-          showToast(`Synced ${added} new track${added===1?'':'s'}`, `${playlist.length} total`);
-        } catch { showToast('Sync failed', 'Check folder URL or repo visibility', 'warn'); }
+          try { localStorage.setItem(MUSIC_KEY, JSON.stringify(playlist)); } catch {}
+          fetch(FIREBASE_MUSIC_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(playlist) }).catch(() => {});
+          renderPlaylist();
+          showToast('Folder synced', `${added} new track${added === 1 ? '' : 's'} added`);
+        } catch {
+          showToast('Sync failed', 'Check repo is public & path exists', 'warn');
+        }
       });
+
       document.getElementById('admPlaylistList').addEventListener('click', e => {
-        const p = e.target.closest('[data-trk-play]'); if (p) { playTrack(Number(p.dataset.trkPlay)); return; }
-        const d = e.target.closest('[data-trk-del]'); if (d) { playlist.splice(Number(d.dataset.trkDel), 1); saveMusic(); renderPlaylist(); showToast('Track removed'); }
+        const playBtn = e.target.closest('[data-trk-play]');
+        if (playBtn) { playTrack(Number(playBtn.dataset.trkPlay), true); return; }
+        const delBtn = e.target.closest('[data-trk-del]');
+        if (delBtn) {
+          const idx = Number(delBtn.dataset.trkDel);
+          playlist.splice(idx, 1);
+          try { localStorage.setItem(MUSIC_KEY, JSON.stringify(playlist)); } catch {}
+          fetch(FIREBASE_MUSIC_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(playlist) }).catch(() => {});
+          if (currentTrackIdx >= playlist.length) currentTrackIdx = 0;
+          renderPlaylist();
+          showToast('Track removed', '', 'warn');
+        }
       });
-      document.getElementById('admPlayToggle').addEventListener('click', () => { if (!playlist.length) return; if (bgAudio.paused) { if (!bgAudio.src) playTrack(0); else { bgAudio.play(); document.getElementById('admPlayToggle').textContent = 'Pause'; } } else { bgAudio.pause(); document.getElementById('admPlayToggle').textContent = 'Play'; } });
+
+      document.getElementById('admPlayToggle').addEventListener('click', () => {
+        if (!playlist.length) return;
+        if (bgAudio.paused) {
+          if (!bgAudio.src) {
+            playTrack(0, true);
+          } else {
+            const offsetMs = (bgAudio.currentTime || 0) * 1000;
+            bgAudio.play().catch(() => {});
+            document.getElementById('admPlayToggle').textContent = 'Pause';
+            pushMusicState({ trackIdx: currentTrackIdx, startedAt: Date.now() - offsetMs, pausedAt: 0, isPlaying: true });
+          }
+        } else {
+          bgAudio.pause();
+          document.getElementById('admPlayToggle').textContent = 'Play';
+          pushMusicState({ trackIdx: currentTrackIdx, startedAt: 0, pausedAt: bgAudio.currentTime || 0, isPlaying: false });
+        }
+      });
       document.getElementById('admPrevTrack').addEventListener('click', () => playTrack(currentTrackIdx - 1));
       document.getElementById('admNextTrack').addEventListener('click', () => playTrack(currentTrackIdx + 1));
 
