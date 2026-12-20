@@ -2290,6 +2290,36 @@
       if (ytReady && ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(musicVol);
     });
 
+    document.getElementById('admPlaylistList')?.addEventListener('click', e => {
+      const delBtn = e.target.closest('[data-trk-del]');
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.trkDel);
+        if (Number.isNaN(idx) || !playlist[idx]) return;
+        const removed = playlist.splice(idx, 1)[0];
+        if (!playlist.length) {
+          currentTrackIdx = 0;
+          musicPlaying = false;
+          audioEl.pause();
+          audioEl.removeAttribute('src');
+          if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
+        } else if (idx < currentTrackIdx) {
+          currentTrackIdx--;
+        } else if (idx === currentTrackIdx) {
+          currentTrackIdx = currentTrackIdx % playlist.length;
+          if (musicPlaying) playTrack(currentTrackIdx);
+        }
+        savePlaylist();
+        renderAdminPlaylist();
+        showToast('Track removed', removed.title, 'warn');
+        return;
+      }
+      const playBtn = e.target.closest('[data-trk-play]');
+      if (playBtn) {
+        const idx = Number(playBtn.dataset.trkPlay);
+        if (!Number.isNaN(idx)) playTrack(idx);
+      }
+    });
+
     document.getElementById('admAddTrackForm')?.addEventListener('submit', e => {
       e.preventDefault();
       let url = document.getElementById('admTrackUrl').value.trim();
