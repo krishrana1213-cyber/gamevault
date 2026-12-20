@@ -1610,6 +1610,62 @@
       window.addEventListener('touchstart', unlockAutoplay, { passive: true });
       window.addEventListener('click', unlockAutoplay);
       window.addEventListener('keydown', unlockAutoplay);
+
+      /* ---------- Theme Switcher ---------- */
+      const themeBtn = document.getElementById('themeBtn');
+      const themeMenu = document.getElementById('themeMenu');
+      const themeWrapper = document.getElementById('themeWrapper');
+      if (themeBtn && themeMenu) {
+        themeBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          themeMenu.classList.toggle('hidden');
+        });
+        themeMenu.addEventListener('click', e => {
+          const pick = e.target.closest('[data-theme-pick]');
+          if (!pick) return;
+          applyTheme(pick.dataset.themePick, true);
+          themeMenu.classList.add('hidden');
+        });
+        document.addEventListener('click', e => {
+          if (themeWrapper && !themeWrapper.contains(e.target)) {
+            themeMenu.classList.add('hidden');
+          }
+        });
+      }
+
+      /* ---------- Filter, Sort & Empty Reset ---------- */
+      document.getElementById('favFilterBtn')?.addEventListener('click', () => {
+        onlyFavorites = !onlyFavorites;
+        document.getElementById('favFilterBtn').classList.toggle('accent-pill-active', onlyFavorites);
+        renderGames();
+      });
+      document.getElementById('sortSelect')?.addEventListener('change', e => {
+        sortBy = e.target.value;
+        renderGames();
+      });
+      document.getElementById('emptyClearBtn')?.addEventListener('click', () => {
+        activeCategory = 'All';
+        onlyFavorites = false;
+        document.getElementById('favFilterBtn')?.classList.remove('accent-pill-active');
+        renderCategories();
+        renderGames();
+      });
+
+      /* ---------- Scroll Progress Bar ---------- */
+      const scrollProgressEl = document.getElementById('scrollProgress');
+      if (scrollProgressEl) {
+        let scrollRaf = 0;
+        window.addEventListener('scroll', () => {
+          if (scrollRaf) return;
+          scrollRaf = requestAnimationFrame(() => {
+            scrollRaf = 0;
+            const h = document.documentElement;
+            const ratio = Math.min(1, Math.max(0, window.scrollY / Math.max(1, h.scrollHeight - h.clientHeight)));
+            scrollProgressEl.style.transform = `scaleX(${ratio})`;
+          });
+        }, { passive: true });
+      }
+
       document.getElementById('vaultBtn').addEventListener('click', () => { if (isAdmin) { renderAdminList(); document.getElementById('adminModal').classList.add('open'); } else openSafeModal(); });
       document.getElementById('safeCloseBtn').addEventListener('click', () => closeModal('safeModal'));
       document.getElementById('safeModal').addEventListener('click', e => { if (e.target.id === 'safeModal') closeModal('safeModal'); });
@@ -1779,8 +1835,23 @@
       document.addEventListener('keydown', e => {
         const typing = ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
         if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) { e.preventDefault(); document.getElementById('spotlightModal').classList.add('open'); renderSpotlight(''); setTimeout(() => document.getElementById('spotlightInput').focus(), 50); }
-        if (e.key === 'Escape') ['safeModal','adminModal','lightboxModal','spotlightModal','formModal','detailModal','downloadModal'].forEach(closeModal);
+        if (e.key === 'Escape') {
+          if (themeMenu) themeMenu.classList.add('hidden');
+          ['safeModal','adminModal','lightboxModal','spotlightModal','formModal','detailModal','downloadModal'].forEach(closeModal);
+        }
+        if (!typing && (document.getElementById('detailModal').classList.contains('open') || document.getElementById('lightboxModal').classList.contains('open'))) {
+          if (e.key === 'ArrowLeft') { galleryIdx--; updateGallery(); }
+          if (e.key === 'ArrowRight') { galleryIdx++; updateGallery(); }
+        }
       });
+
+      /* ---------- Direct Share Hash Support ---------- */
+      if (location.hash.startsWith('#game=')) {
+        let targetId = '';
+        try { targetId = decodeURIComponent(location.hash.slice(6)); } catch {}
+        const found = games.find(g => g.id === targetId);
+        if (found) setTimeout(() => openDetail(found.id), 180);
+      }
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
